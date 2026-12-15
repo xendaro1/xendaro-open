@@ -15,7 +15,7 @@ Start with a task a graduate might ask a friend for help with. What would you ch
 - style.css controls the desktop and mobile layouts.
 - core.js contains calculations, data and checks.
 - app.js contains each interactive tool, routing, explicit clipboard actions and text downloads.
-- guides contains separate text exercises for people using GitHub on a phone.
+- The seven Markdown guides each offer an activity you can try on a phone.
 - build.py combines these sources for offline use. Edit the source files first.
 
 Use fictional data in issues. For a problem that could expose a private detail, do not post the sensitive example. Describe the affected feature and reproduce it with placeholders.

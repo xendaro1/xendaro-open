@@ -32,13 +32,13 @@ Open any guide below and use its two messages as written. No coding or account w
 
 | What I want to do | Guide |
 | --- | --- |
-| Compare two first jobs | [Borrow My Method](guides/borrow-my-method.md) |
-| Get résumé feedback without giving away my contact details | [Before You Paste](guides/before-you-paste.md) |
-| Check what a job posting actually promises | [Show Me Where](guides/show-me-where.md) |
-| Continue a project in a different chat | [Pick Up Here](guides/pick-up-here.md) |
-| Make my writing sound like me | [Keep the Edit](guides/keep-the-edit.md) |
-| Rehearse a recruiter call | [Rehearsal Mode](guides/rehearsal-mode.md) |
-| Practice recognizing a change that matters | [One Change](guides/one-change.md) |
+| Compare two first jobs | [Borrow My Method](borrow-my-method.md) |
+| Get résumé feedback without giving away my contact details | [Before You Paste](before-you-paste.md) |
+| Check what a job posting actually promises | [Show Me Where](show-me-where.md) |
+| Continue a project in a different chat | [Pick Up Here](pick-up-here.md) |
+| Make my writing sound like me | [Keep the Edit](keep-the-edit.md) |
+| Rehearse a recruiter call | [Rehearsal Mode](rehearsal-mode.md) |
+| Practice recognizing a change that matters | [One Change](one-change.md) |
 
 ## Interactive version
 
@@ -60,9 +60,9 @@ No dependencies are needed to open index.html. The optional single-file edition 
 
 ```sh
 python3 build.py
-node --test tests/core.test.cjs
+node --test core.test.cjs
 ```
 
-The optional UI suite uses Python Playwright with Chromium. Run `python3 tests/browser.py Xendaro_Open.html` to check the portable build or `python3 tests/browser.py` for the separate files. You can set CHROMIUM to a compatible executable. The test uses a simulated clipboard. It does not send messages to AI providers.
+The optional UI suite uses Python Playwright with Chromium. Run `python3 browser.py Xendaro_Open.html` to check the portable build or `python3 browser.py` for the separate files. You can set CHROMIUM to a compatible executable. The test uses a simulated clipboard. It does not send messages to AI providers.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). Distributed under [Apache 2.0](LICENSE). Independent project with no affiliation with the University of Florida, OpenAI or Anthropic.
