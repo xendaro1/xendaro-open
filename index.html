@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Compare two job offers, rehearse a recruiter call and turn a rough draft into your own words. Seven free tools to use with ChatGPT or Claude.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Xendaro Open · Life after college</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="page">
+<header>
+<a href="#home" class="brand" aria-label="Xendaro Open home">
+<svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#192552"/><path d="m7 7 7 9-7 9h6l6-9-6-9Z" fill="#ffa273"/><path d="m25 7-7 9 7 9h-5l-7-9 7-9Z" fill="#fff"/></svg>
+Xendaro <span>Open</span></a>
+<div class="nav"><a href="#tools">All tools</a><button class="link" id="how">How it works</button></div>
+</header>
+<main>
+<noscript>Open the guides folder in the source package for seven plain-text exercises. The interactive tools need JavaScript.</noscript>
+<div id="home">
+<section class="hero">
+<div class="lead">
+<p class="caption warm">Life after college</p>
+<h1 tabindex="-1">Two job offers.<br><em>Which one wins?</em></h1>
+<p class="intro">A signing bonus can change the answer. Compare two offers, then ask ChatGPT or Claude what you might have missed.</p>
+<a href="#borrow-my-method" class="btn primary">Compare offers</a>
+<p class="meta">Try the example first. No sign-up here.</p>
+</div>
+<svg class="art" viewBox="0 0 470 365" fill="none" role="img" aria-label="Two fictional job offers. Gainesville offers $61,000 plus a bonus. Orlando offers $65,000.">
+<circle cx="236" cy="182" r="165" fill="#e1e6fb"/>
+<g transform="rotate(-11 146 147)">
+<rect x="35" y="63" width="230" height="226" rx="9" fill="#172650"/>
+<rect x="30" y="57" width="230" height="226" rx="9" fill="#fffef9" stroke="#172650" stroke-width="2.7"/>
+<path d="M30 98h230" stroke="#172650" stroke-width="2.2"/>
+<g font-family="Arial,sans-serif" fill="#172650" font-weight="bold"><text x="50" y="84" font-size="16" letter-spacing="1.6">GAINESVILLE</text><text x="50" y="157" font-size="44" letter-spacing="-2">$61,000</text></g>
+<rect x="48" y="174" width="132" height="31" rx="5" fill="#ffbf8b"/>
+<text x="56" y="195" font-family="Arial" font-size="16" font-weight="bold" fill="#172650">+$3,000 once</text>
+<path d="M52 232h102M52 249h69" stroke="#aeb6ca" stroke-width="5" stroke-linecap="round"/>
+</g>
+<g transform="rotate(9 317 210)">
+<rect x="212" y="105" width="219" height="214" rx="9" fill="#172650"/>
+<rect x="206" y="98" width="219" height="214" rx="9" fill="#fefefa" stroke="#172650" stroke-width="2.7"/>
+<path d="M206 138h219" stroke="#172650" stroke-width="2.2"/>
+<g font-family="Arial,sans-serif" fill="#172650" font-weight="bold"><text x="226" y="125" font-size="16" letter-spacing="1.6">ORLANDO</text><text x="226" y="201" font-size="44" letter-spacing="-2">$65,000</text></g>
+<path d="M228 228h152M228 245h109M228 262h128" stroke="#adb7d7" stroke-width="5" stroke-linecap="round"/>
+<path d="m369 272 11 9 19-25" stroke="#1949e2" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<path d="M327 26l8 23 23 8-23 8-8 23-8-23-23-8 23-8Z" fill="#fc8649" stroke="#192552" stroke-width="2.6"/>
+<g transform="rotate(-8 198 273)">
+<circle cx="198" cy="273" r="53" fill="#254bcb" stroke="#182652" stroke-width="3"/>
+<circle cx="198" cy="273" r="45" stroke="#fff" stroke-width="1.3" stroke-dasharray="3 4"/>
+<text x="198" y="294" fill="#fff" font-size="65" font-family="Georgia,serif" font-style="italic" text-anchor="middle">?</text>
+</g>
+</svg>
+</section>
+<div class="titlebar"><h2 id="tools" tabindex="-1">What else is on your mind?</h2></div>
+<nav id="menu" aria-label="More tools"></nav>
+</div>
+<div id="work" hidden>
+<div class="crumbs"><a href="#home">All seven tools</a><button class="link" id="share">Share this example</button></div>
+<div id="panels"></div>
+<section class="chat" id="chat">
+<div class="chatHead"><div><p class="caption">Take it to a chat</p><h2>Try this with AI</h2></div></div>
+<p>Read the message below. Copy it, open your preferred chat, then paste and send it there.</p>
+<p id="blocked" role="status"></p>
+<div id="ready">
+<label class="sr" for="prompt">First message to copy</label><textarea id="prompt" rows="6" readonly></textarea>
+<div class="row actions"><button class="btn primary" data-copy="prompt">Copy message</button><a class="btn ghost" href="https://chatgpt.com/" rel="noopener noreferrer" target="_blank">Open ChatGPT</a><a class="btn ghost" href="https://claude.ai/new" rel="noopener noreferrer" target="_blank">Open Claude</a></div>
+<p class="small">The links open a new tab. Your message stays here until you paste it. Your chat provider may ask you to sign in.</p>
+<details><summary>What do I ask next?</summary><p id="follow"></p><button class="btn ghost" data-copy="follow">Copy follow-up</button></details>
+<details><summary>How do I check the answer?</summary><p id="verify"></p></details>
+</div>
+</section>
+<a class="back" href="#tools">Explore the other tools</a>
+</div>
+</main>
+<footer><p>Free, open source and independent of UF and the AI providers.<br>Examples are fictional. This page keeps your entries in this tab.</p><button class="link" id="wipe">Clear my entries</button></footer>
+<dialog id="info"><button class="link close">Close</button><h2>How it works</h2>
+<ol><li>Pick a situation. Try the fictional example or type your own non-sensitive details.</li><li>Check the result on this page. For another perspective, choose <strong>Copy message</strong>.</li><li>Open ChatGPT or Claude. Tap the message box, paste the text and press send.</li><li>Come back here for the follow-up and the answer check.</li></ol>
+<p>Prefer another assistant? Paste the same message there. Skip private documents, passwords and anything you don’t have permission to share.</p>
+<p class="small">There’s no AI running on this page. It uses local calculations and written exercises. Copies can stay on your clipboard. Your AI service sees what you paste into it.</p>
+</dialog>
+<dialog id="erase"><h2>Clear all seven tools?</h2><p>This will reset your work to the examples. Anything you’ve copied, downloaded or sent stays where you put it.</p><div class="row"><button class="btn ghost close">Cancel</button><button class="btn primary" id="confirm">Clear and reset</button></div></dialog>
+<dialog id="manual"><h2>Copy this text</h2><p>Press and hold the text, choose Select All, then Copy.</p><textarea id="copyText" rows="7" readonly aria-label="Text to copy"></textarea><button class="btn primary close">Done</button></dialog>
+<div role="status" id="toast"></div>
+</div>
+<script src="core.js"></script><script src="app.js"></script>
+</body>
+</html>
