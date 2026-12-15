@@ -6,23 +6,24 @@ const Paths=(()=>{
   const yn=['Yes','No'];
   const list={
     together:{
-      name:'Kids & grown-ups', short:'Explore together', color:'#ffdfab', icon:'kite',
-      hook:'Catch a robot making a mistake in a story.',
-      title:'Can you fool the robot?', intro:'Read the story aloud together. Let the child pick first, then ask what clue helped. All seven games work right here.',
+      name:'Parents & educators',short:'Facilitation guide',color:'#ffdfab',icon:'book',
+      hook:'Plan an offline discussion with seven teaching guides.',
+      title:'Lead a discussion without logins.',intro:'Prepare on your device, then put it away. Each guide gives you an opening question, a common misconception and a way to check understanding.',
       start:2, lessons:[
-        ['Pack a picnic','Count the fruit before you trust the robot.','Four friends need two apples each. We have six apples. The robot says we have enough.','What could you do to check?',['Count four pairs of apples','Count the lunch bags','Ask the robot to promise'],0,'Make four pairs with your fingers. We need eight apples and have six. We’re two short.','If two friends each bring one apple, do we have enough?','Yes, now we have eight. Try drawing the four pairs together.'],
-        ['Invent a secret clubhouse','Make up a place for a story.','A robot wants to write about your clubhouse. It asks where you live.','What should we tell it?',['Our street and house number','Our school and class','It’s on a cloud shaped like a whale'],2,'A made-up place is all the story needs. Keep real names, addresses and school details out.','What could we call the club without using anyone’s name?','Try the Cloud Explorers. Let the child invent the club’s first rule.'],
-        ['Catch the robot’s mistake','Which part of the story did it make up?','“A little fox saw muddy paw prints by the pond. A duck was swimming.” The robot says the duck made the prints.','What do we really know?',['The duck made them','The fox saw prints','The fox made them'],1,'The story says the fox saw prints. It never tells us who made them. A good answer can be “we don’t know yet.”','What new sentence would prove the duck made those prints?','Try “The fox watched the duck make those very prints.” Ask the child to invent a different ending.'],
-        ['Pass a story along','Give the next storyteller a helpful clue.','A dragon is trying to return a lost red hat. The dragon has asked a mouse, who says it belongs to someone tall.','What does the next storyteller need?',['A dragon is looking for the tall owner of a red hat','The tall owner is definitely a giant','The dragon found a shoe'],0,'The first clue keeps the problem and the facts. We still get to invent the ending.','What would you ask next?','Try “Who is tall enough to see over the trees?” Take turns adding a sentence.'],
-        ['Keep your funny words','Teach the robot how you tell stories.','Your story says “The frog went SPLAT!” The robot changes it to “The frog landed.” You liked SPLAT.','What rule would help next time?',['Make every word louder','Keep the funny sound words','Take out every frog'],1,'You named what made the story yours. Now the rule works for other stories too.','Tell it how to fix “The bee flew by.”','Try “The bee went BZZZ!” When might you want a quiet word instead?'],
-        ['Ask for a turn','Practice a friendly request.','A friend is making a long train track with the only blue bridge. You’d like to use it too.','Which words could you try?',['Give it to me now','I never get anything','May I have a turn when your train is across?'],2,'That tells your friend what you want and gives them time to finish.','Grown-up, play the friend. Say “I need it for one more trip.”','Let the child try a reply. Then trade roles. Does everyone know when the turn changes?'],
-        ['Change the ending','One new fact can change your plan.','The puppet show starts when the big clock rings. It hasn’t rung yet. The robot says the show has started.','Is the robot right?',['Yes','No'],1,'The rule says to wait for the ring.','Ding! Now the big clock rings. Has the show started?','Yes. Ask if a louder audience would have changed the answer without the bell.']
+        ['Teach an independent check','Help a group test arithmetic without a second chatbot.','A fictional quote says four identical packs of six items contain 20 items in total.','What is the best independent check?',['Arrange four groups of six counters','Ask for a more confident answer','Read the same total twice'],0,'The product is 24. A second explanation from the same source can repeat the original mistake.','Ask how many items are missing from a box that actually holds 20.','Four are missing. Have the group explain how it counted before you share the total.'],
+        ['Plan a private example','Teach the same task without gathering personal details.','A colleague wants everyone to submit a screenshot from a personal account for a writing exercise.','What could you use instead?',['A real screenshot with a cropped header','A real account with a fake display name','A short fictional message printed on paper'],2,'An invented message avoids collecting information embedded in screenshots, usernames and other context.','What details does the writing task actually need?','A purpose and intended audience are usually enough. Keep personal devices closed.'],
+        ['Coach an evidence check','Practice separating a quotation from a guess.','A fictional event report says “After we put up posters, attendance rose.” The summary credits the posters for all the growth.','Which conclusion can the group defend?',['The posters caused all of the change','Attendance rose after the posters went up','The posters made no difference'],1,'The report establishes a sequence. It does not isolate the effect of the posters.','Ask the group to offer a second explanation.','A schedule change could also affect turnout. Ask what additional evidence would help distinguish the explanations.'],
+        ['Model a useful handoff','Keep decisions separate from tentative plans.','A group has chosen a date for a showcase but has no venue confirmation.','What belongs in a handoff to another facilitator?',['Date agreed. Venue still open. Check availability.','The showcase is fully booked.','Everyone’s contact information.'],0,'The next person needs a specific action and a clear gap.','Ask which part would become stale first.','Availability changes. Recheck it with the venue instead of treating a previous inquiry as a booking.'],
+        ['Protect the author’s voice','Turn feedback into an editing rule.','A draft replaces a speaker’s everyday expression with a formal phrase. The meaning changes.','What rule could you model?',['Make every sentence formal','Keep the original expression unless the speaker asks for a change','Remove the original example'],1,'Ask permission before changing someone’s voice. Use invented dialogue when practicing.','When might a different wording be appropriate?','An author may want a formal introduction for a specific audience. Let them choose.'],
+        ['Coach a pitch without a recording','Practice giving feedback on a business idea.','The group is practicing a product pitch with a fictional case. No individual scores are needed.','How can you coach the next attempt?',['Collect everyone’s video','Publish a leaderboard','Ask for one claim and the evidence behind it, then invite a retry'],2,'A live exchange gives immediate practice without a class roster, recordings or a permanent score.','Ask what would count as evidence of demand.','A sale at a known price provides different evidence from an informal preference.'],
+        ['Test a change in assumptions','Design a short discussion about the limits of a claim.','The text says that up to 15 teams may be selected. Ten apply.','Does the text guarantee every team a place?',['Yes','No'],1,'A maximum is a ceiling. The selection process still matters.','Now 12 teams apply. Does the answer change?','No. Change the rule to automatic admission for the first 15 and discuss why that would matter.']
       ]
     },
+
     teens:{
-      name:'Teens & school',short:'School & first projects',color:'#c9eddc',icon:'pen',
-      hook:'Pitch a small business or ask for a hint on homework.',
-      title:'Can I sell this idea?', intro:'Try a school fair pitch. A judge wants to know who would pay for your product. Practice answering without stretching the truth.',
+      name:'Students & first ventures',short:'School & first projects',color:'#c9eddc',icon:'pen',
+      hook:'Rehearse a business pitch and defend the numbers.',
+      title:'Can I sell this idea?', intro:'Pick a business, face three judges and give your pitch out loud. Practice here with fictional numbers.',
       start:5,
       cards:[
         ['Price a sticker booth','Compare a table fee with paying a share of every sale.'],
@@ -30,20 +31,10 @@ const Paths=(()=>{
         ['Check a club deadline','Does a sign-up form guarantee a spot?'],
         ['Resume a science project','Carry observations forward without making up results.'],
         ['Keep your own voice','Make a club announcement sound like a student wrote it.'],
-        ['Pitch a school fair idea','Answer three judge questions about demand, cost and proof.'],
+        ['Practice my pitch','Answer three judge questions about demand, cost and proof.'],
         ['Test a school plan','Change a deadline, a score or the rules for slides.']
       ],
       calc:{situation:'The fair offers two booth deals. You keep the same sale price and pay the same supply costs with either one. Compare only the fees.',unit:'stickers sold',a:'Flat table fee',b:'Fee per sale',rates:[[12,0],[0,1]],n:8,alt:16,max:40,tip:'A cheaper booth can still lose money. Check your selling price and supply cost too.'},
-      mask:['Ask for a hint','Mika Hill · mika@example.org · Blue Room School\nI got 3x + 6 = 21. I’m stuck on which step to try first.','Mika Hill','Give me one hint for the fictional practice question below. Let me try it. Do not solve it or provide work I could turn in.','I subtracted 6 on each side. What question should I ask myself next?','You should still be doing the work. With the example, subtracting 6 leaves 3x = 15. Check the class rules before using any assistant.'],
-      source:['Everyone who signs up gets a seat.','sign up','Students may sign up by Friday. If more than 12 apply, the club will draw names.','Signing up by Friday puts you in the running. With more than 12 applicants, the draw decides who gets in.',2],
-      notes:['Compare how tall two bean plants grew.','Both started at 4 cm. On day seven, A was 9 cm and B was 7 cm.','I don’t know whether both got the same water.','Check the measurement units in my notebook.','Ask me to calculate each change, then ask what we can conclude.'],
-      edit:['Attendance at this extraordinary occasion is highly encouraged.','Want to trade books? Bring one to the library at lunch.','writing an invitation','lead with the activity, then say what to bring and when.','Keep required event wording exactly as supplied.','Stiff invitation'],
-      role:['a student presenting a sticker booth at a school fair','a fair judge','possible customers, the margin on a sticker and what to try next','Separate interest from sales, count costs and test an idea before ordering more.'],
-      rounds:[
-        turn('“Who would buy these?”','Ten classmates saw the designs. Six picked a favorite. Nobody has paid.',['Six customers are ready to buy.','Six of ten picked a favorite. I still need to test the price.','Everybody at school likes stickers.'],1,'Choosing a design tells you about taste. Asking who will pay a stated price tests demand.'),
-        turn('“You sell one for $3. How much do you keep?”','Each sticker costs $1 to make. There is also a $12 table fee for the day.',['$2 per sale before the table fee. Six sales cover that fee.','$3 on every sticker.','$2 profit no matter how many I sell.'],0,'Six times $2 covers $12. With no other costs, the seventh sale produces the first $2 of profit.'),
-        turn('“Should you print 200 tonight?”','Your budget allows a ten-sticker test and one more fair next week.',['Yes, the poll proves demand.','Print 200 and see what happens.','I’ll bring ten, count actual $3 sales and use that to plan next week.'],2,'A small test gives you something measurable to bring back to a judge.')
-      ],
       pairs:[
         flip('Team deadline','The club accepts entries through 5 p.m. Friday. It’s 4 p.m. Friday.','Can we enter on time?',yn,0,'It is now 5:15 p.m. Friday.',1,'“Through 5” includes 5 but excludes 5:15.'),
         flip('Practice score','You need at least eight correct out of ten. You got seven.','Did you reach the goal?',yn,1,'One more answer is now counted correct.',0,'Eight meets a goal of at least eight.'),
@@ -119,7 +110,7 @@ const Paths=(()=>{
     },
     retirement:{
       name:'Retirement & hobbies',short:'New interests & old stories',color:'#f6d3df',icon:'camera',
-      hook:'Record a favorite memory or plan a new hobby.',
+      hook:'Write down a memory or plan a new hobby.',
       title:'Tell it the way you remember it.',intro:'Turn a memory into a short family story. Keep the parts you love and catch any details an assistant quietly added.',
       start:4,
       cards:[

@@ -14,7 +14,8 @@ Start with a task someone might ask a friend for help with. What would you check
 - index.html contains the start page, the chat area and the original illustration.
 - style.css controls the desktop and mobile layouts.
 - core.js contains calculations, data and checks.
-- paths.js contains the read-aloud games, life situations, role-plays, checks and cost comparisons. Keep the kids’ path free of text entry and chat links.
+- paths.js contains adult facilitation guides, life situations, role-plays, checks and cost comparisons. Keep all student exercises free of typed responses and external chat handoffs. Keep younger learners on paper only. See [the privacy notes](PRIVACY.md).
+- coaching.js contains the memory, graduate, school and pitch flows.
 - ACTIVITIES.md links to all 42 examples. Keep the original graduate anchors working.
 - app.js contains each interactive tool, routing, explicit clipboard actions and text downloads.
 - The seven Markdown guides each offer an activity you can try on a phone.

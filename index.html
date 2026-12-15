@@ -22,20 +22,20 @@ Xendaro <span>Open</span></a>
 <section id="welcome">
   <div class="welcomeIntro">
     <h1 tabindex="-1">AI for <em>everyday life.</em></h1>
-    <p class="intro">Pick something you’d like to do. Practice here for free, then try it with ChatGPT or Claude if you like.</p>
+    <p class="intro">Choose a situation and try it for free. No account needed here.</p><p class="limit">For adults and eligible teens 13+ <button class="link privacyOpen">Privacy &amp; age limits</button></p>
   </div>
   <nav id="paths" aria-label="Choose a starting point"></nav>
-  <div id="quick"><strong>Just want to try one?</strong> <a href="#retirement/show-me-where">Check a travel ad</a><a href="#career/rehearsal-mode">Push back on a deadline</a><a href="#one-change">Try a quick challenge</a></div>
+  <div id="quick"><strong>Start with one activity</strong><a href="#retirement/keep-the-edit">Tell a story</a><a href="#borrow-my-method">Compare job offers</a><a href="#teens/rehearsal-mode">Practice a pitch</a></div>
 </section>
 <div id="track" hidden>
-<div class="crumbs"><a href="#start">All paths</a><button class="link" id="sharePath">Share this path</button></div>
+<div class="crumbs"><a href="#start">All paths</a><button class="link" id="sharePath">Copy path link</button></div>
 <p id="adult" class="note" hidden></p>
 <div id="home" hidden>
 <section class="hero">
 <div class="lead">
 <p class="caption warm">Life after college</p>
 <h1 tabindex="-1">Two job offers.<br><em>Which one wins?</em></h1>
-<p class="intro">A signing bonus can change the answer. Compare two offers, then ask ChatGPT or Claude what you might have missed.</p>
+<p class="intro">See how a one-time bonus changes the math. Leave with a question to ask the recruiter.</p>
 <a href="#borrow-my-method" class="btn primary">Compare offers</a>
 <p class="meta">Try the example first. No sign-up here.</p>
 </div>
@@ -73,16 +73,16 @@ Xendaro <span>Open</span></a>
 <div id="topicLead"><div><p class="caption warm"></p><h1 tabindex="-1"></h1><p class="intro"></p><a class="btn primary" id="first"></a></div><div class="spot" aria-hidden="true"></div></div>
 <h2 id="moreTitle" tabindex="-1">More to try</h2><nav id="more" aria-label="Other activities"></nav></section></div>
 <div id="work" hidden>
-<div class="crumbs"><a id="toPath" href="#college">College &amp; graduation</a><button class="link" id="share">Share this example</button></div>
+<div class="crumbs"><a id="toPath" href="#college">College &amp; graduation</a><button class="link" id="share">Copy example link</button></div>
 <p id="guidance" hidden class="note"></p><div id="panels"></div>
 <section class="chat" id="chat">
-<div class="chatHead"><div><p class="caption">Take it to a chat</p><h2>Try this with AI</h2></div></div>
-<p>Read the message below. Copy it, open your preferred chat, then paste and send it there.</p>
+<div class="chatHead"><div><p class="caption">Optional • use your own assistant</p><h2>Try this with AI</h2></div></div>
+<p>This step is optional. Read the message. Tap Copy message, open a chat, then paste it into the message box. Come back here to check the reply.</p>
 <p id="blocked" role="status"></p>
 <div id="ready">
 <label class="sr" for="prompt">First message to copy</label><textarea id="prompt" rows="6" readonly></textarea>
 <div class="row actions"><button class="btn primary" data-copy="prompt">Copy message</button><a class="btn ghost" href="https://chatgpt.com/" rel="noopener noreferrer" target="_blank">Open ChatGPT</a><a class="btn ghost" href="https://claude.ai/new" rel="noopener noreferrer" target="_blank">Open Claude</a></div>
-<p class="small">The links open a new tab. Your message stays here until you paste it. Your chat provider may ask you to sign in.</p>
+<p class="small">On a phone, press and hold in the message box and tap Paste. The chat opens separately and may ask you to sign in. You choose what to send.</p>
 <details><summary>What do I ask next?</summary><p id="follow"></p><button class="btn ghost" data-copy="follow">Copy follow-up</button></details>
 <details><summary>How do I check the answer?</summary><p id="verify"></p></details>
 </div>
@@ -90,19 +90,36 @@ Xendaro <span>Open</span></a>
 <div class="row between"><a class="back" id="backToTools" href="#tools">Explore the other tools</a><a class="back" href="#start">Switch paths</a></div>
 </div>
 </main>
-<footer><p><a href="https://github.com/xendaro1/xendaro-open" target="_blank" rel="noopener noreferrer">Open source on GitHub</a> · Independent of AI providers and UF.<br>Fictional examples. Entries stay in this tab until you copy or save them.</p><button class="link" id="wipe">Clear my entries</button></footer>
-<dialog id="playInfo"><button class="link close">Close</button><h2>Play together</h2>
-<ol><li>Pick any story and read it aloud together.</li><li>Let the child choose an answer and tell you what clue they used.</li><li>Try the new question. Make up a different ending or trade roles.</li></ol>
-<p>Everything you need is on the page. Use pretend details and leave names and personal information out.</p></dialog>
+<footer><div><p>For adults and teens who meet the local age of digital consent and are at least 13.</p><button class="link privacyOpen">Privacy &amp; age limits</button><span id="sourceLink"> · <a href="https://github.com/xendaro1/xendaro-open" target="_blank" rel="noopener noreferrer">Source on GitHub</a></span></div><button class="link" id="wipe">Clear my entries</button></footer>
+<dialog id="privacy" aria-labelledby="privacyTitle">
+<button class="link close">Close</button><p class="caption">Xendaro Open</p>
+<h2 id="privacyTitle">Privacy & age limits</h2>
+<p>Updated December 14, 2026. This website is for adults and teens who are at least 13 and meet the local age of digital consent, whichever is higher. If you are younger, please leave the site. A parent or teacher can lead an activity on paper.</p>
+<h3>What stays on your device?</h3>
+<p>Our practice code uses your choices and drafts in this tab. It does not send them to Xendaro, an AI service, a school or a judge. It does not create accounts, store scores on a server, set cookies, run advertising or analytics, use the microphone or request photos, files or location.</p>
+<p>The student path uses fictional examples and buttons. No submission, free writing or chat account is needed. We do not ask for a date of birth or knowingly collect children’s personal information.</p>
+<h3>What happens when you visit?</h3>
+<p>Opening a hosted page sends technical information such as an IP address and browser details to hosting infrastructure. ChatGPT Sites and its providers may process logs or use cookies for functions such as security, delivery and analytics. Xendaro does not control all hosting records or their retention. See OpenAI’s <a href="https://openai.com/policies/privacy-policy/" target="_blank" rel="noopener noreferrer">privacy policy</a> and <a href="https://openai.com/policies/cookie-policy/" target="_blank" rel="noopener noreferrer">cookie policy</a>. When you open a downloaded file offline, the exercises need no network connection.</p>
+<h3>What do you control?</h3>
+<p>Choose Clear my entries to reset this tab, including hidden drafts. That does not clear browser history, hosting records, keyboard services, clipboard copies, chats or downloads. Shared exercise links contain only the example. If you open another service it receives its own visit. Anything you paste there is subject to its rules. Skip sensitive material.</p>
+<h3>Questions or a possible mistake?</h3>
+<p>Parents, teachers and other adults can contact Xendaro at <a href="mailto:founder@xendaro.com">founder@xendaro.com</a> for access, correction or deletion requests. Include the page and approximate time. Do not send a student’s name, private documents or screenshots. We use correspondence to respond, investigate and address the request. We retain it only as needed for that purpose and applicable obligations.</p>
+<button class="btn primary close">Done</button>
+</dialog>
+<dialog id="playInfo"><button class="link close">Close</button><h2>For facilitators</h2>
+<p>Choose one skill. Try the scenario privately. Then put the device away and lead a discussion using the question and evidence check. No student login, roster or recording is needed.</p></dialog>
+<dialog id="schoolInfo"><button class="link close">Close</button><h2>How to practice</h2>
+<p>Pick a fictional example. Choose an answer and read the explanation. In the pitch rehearsal, hide your script, speak out loud, then take a judge’s follow-up. No microphone, chat or account is needed. Nothing is submitted.</p>
+<p>For eligible teens 13+ who meet the local digital-consent age. Follow school and family rules. This is independent practice, with no competition scores.</p></dialog>
 <dialog id="info"><button class="link close">Close</button><h2>How it works</h2>
-<ol><li>Pick any path. No age or account needed here. Kids can play with a grown-up on this page. Teens should follow family and school rules and use only services they’re allowed to use.</li><li>Try the example first. Where available, choose <strong>Copy message</strong>.</li><li>Open ChatGPT or Claude. Tap the message box, paste the text and press send.</li><li>Come back here for the follow-up and the answer check.</li></ol>
+<ol><li>Pick a situation and try the example. Complete it here for free. No AI account is needed.</li><li>Try the example first. Where available, choose <strong>Copy message</strong>.</li><li>Use only a service you are allowed to use. Open ChatGPT or Claude, paste the reviewed text and press send.</li><li>Come back here for the follow-up and the answer check.</li></ol>
 <p>Prefer another assistant? Paste the same message there. Skip private documents, passwords and anything you don’t have permission to share.</p>
-<p class="small">There’s no AI running on this page. It uses local calculations and written exercises. Copies can stay on your clipboard. Your AI service sees what you paste into it.</p>
+<p class="small">There’s no AI running on this page. It uses local calculations and written exercises. Copies can stay on your clipboard. Your AI service sees what you paste into it. See Privacy &amp; age limits for hosting information.</p>
 </dialog>
 <dialog id="erase"><h2>Clear entries on all paths?</h2><p>This will reset your work to the examples. Anything you’ve copied, downloaded or sent stays where you put it.</p><div class="row"><button class="btn ghost close">Cancel</button><button class="btn primary" id="confirm">Clear and reset</button></div></dialog>
 <dialog id="manual"><h2>Copy this text</h2><p>Press and hold the text, choose Select All, then Copy.</p><textarea id="copyText" rows="7" readonly aria-label="Text to copy"></textarea><button class="btn primary close">Done</button></dialog>
 <div role="status" id="toast"></div>
 </div>
-<script src="core.js"></script><script src="paths.js"></script><script src="app.js"></script>
+<script src="core.js"></script><script src="paths.js"></script><script src="coaching.js"></script><script src="app.js"></script>
 </body>
 </html>

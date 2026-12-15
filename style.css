@@ -160,3 +160,52 @@ table{font-size:.93rem}#work h1{font-size:2.43rem}.row .btn{padding:11px 12px}.s
 }
 @media(max-width:375px){.nav{width:100%;justify-content:space-between}header{gap:0}.path{gap:10px;padding:14px 10px}.path svg{width:54px}.path h2{font-size:1.1rem}.large .path svg{display:none}.large .output{padding:10px}.large .card{padding:12px}.large table{font-size:.83rem}}
 
+
+.limit{margin-top:8px;font-size:.95rem;color:var(--sub)}
+.limit .link,.privacyOpen{min-height:38px;text-decoration:underline;text-underline-offset:3px}
+#privacy{max-height:85dvh;overflow:auto;width:min(92%,650px);overscroll-behavior:contain}
+#privacy h3{margin-top:21px}#privacy .close:first-child{float:right}#privacy .btn{margin-top:24px}
+#privacy a{color:var(--blue);text-decoration:underline;overflow-wrap:anywhere}
+#adult,#guidance{font-size:.96rem;background:transparent;border-left:0;margin:0 0 14px;padding:0;color:var(--sub)}
+#adult .link,#guidance .link{display:inline;min-height:0;padding:5px 0}
+#gradHeadline{font-size:clamp(1.85rem,3vw,2.55rem)}.grad .output{margin-top:0}
+#whatIf{margin-top:16px;border-color:transparent}
+#priorities,#ventures{gap:7px;margin:12px 0 18px}
+#work button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+#priorities .btn,#ventures .btn{padding:10px 14px}
+#newMemory,#memoryDemo .btn,#spoken .btn,#deliver .btn,#nextQ,#nextGrad .row,#closingCall .row{margin-top:14px}
+#memoryDemo blockquote{margin:10px 0 4px;font:1.48rem/1.42 Georgia,serif;letter-spacing:-.02em}
+#memoryPreview{margin-top:22px;border-top:1px solid var(--border);padding-top:22px}
+#memoryOut{font:1.27rem/1.5 Georgia,serif;margin:10px 0 20px}
+#memoryStatus:not(:empty){background:#dff7eb;color:#174b37;padding:15px;border-radius:12px;overflow-wrap:anywhere}
+#storyForm,#recruit,#memoryStatus{scroll-margin-top:14px}
+#gradWhy,#memoryStatus,.receipt p,#recruit+.sub{line-height:1.48}
+#recruit+.sub,#deliver,#lab1 h2,#lab2 h2,#lab3 h2,#lab4 h2{margin:13px 0}
+#speakTitle,#objection{font-size:1.35rem;margin-top:15px;scroll-margin-top:20px}
+.receipt{background:#f3f7ff;border:1px solid #ccd8f8;border-radius:14px;padding:20px;margin-top:18px}
+.receipt strong{font-size:.95rem;color:var(--blue);display:block}
+.receipt p+strong{margin-top:14px}
+#pitchCard p{margin-top:0}
+#verdict .row{margin-top:14px}#verdict h3{margin-top:15px}
+#lab1 .link,#lab2 .link,#lab3 .link,#lab4 .link{margin-left:12px}
+#page-rehearsal-mode .choice{font-size:1.05rem}
+#page-borrow-my-method .jump,#page-rehearsal-mode .jump,#page-keep-the-edit:has(#newMemory) .jump{display:none}
+#toAsk{display:block;color:#fff;text-decoration:underline;margin:6px 0 0}#nextGrad{scroll-margin-top:14px}
+#priorities{display:grid;grid-template-columns:1fr 1fr}
+#work #priorities .btn{margin:0;font-size:1rem;padding:10px 4px}
+#work.student .heading .intro{font-size:1rem}
+#work .sheet [role=status]:not(:empty){overflow-wrap:anywhere}
+#work .chat{margin-top:24px}
+@media(max-width:680px){
+  .student .crumbs,#work .crumbs{margin-bottom:8px}
+  #priorities .btn,#ventures .btn{font-size:.94rem;padding:9px 11px}
+  .student #work .heading{margin-bottom:10px}
+  #memoryPreview .btn,#newMemory,#memorySave,#deliver .btn,#nextQ,#whatIf,#nextGrad .btn{width:100%}
+  .limit{line-height:1.2}.limit .link{min-height:34px}
+  #work .crumbs{flex-wrap:wrap;gap:2px 10px}
+  .student .sheet .btn{min-height:48px}
+  #recruit{font-size:1.6rem}
+  #answerCard{padding:20px}
+  .large #ventures .btn,.large #priorities .btn{font-size:1rem}
+}
+

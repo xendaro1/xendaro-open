@@ -1,29 +1,31 @@
 # Which situation do you want to try?
 
+For adults and eligible teens 13+ who meet local digital-consent requirements. For younger learners, an adult can [print the offline cards](Xendaro_Open_Offline_Cards.pdf) and lead the exercise away from a device.
+
 Choose any link to open a fresh example. On a shared screen, ask one person to predict the answer and another to find the clue. Switch roles on the next activity.
 
-## Kids & grown-ups
+## Parents & educators
 
-Read the story aloud together. Let the child pick first, then ask what clue helped. All seven games work right here.
+Prepare on your device, then put it away. Each guide gives you an opening question, a common misconception and a way to check understanding.
 
-- Compare · [Pack a picnic](https://xendaro-open.dmcvay.chatgpt.site/#together/borrow-my-method)
-- Protect details · [Invent a secret clubhouse](https://xendaro-open.dmcvay.chatgpt.site/#together/before-you-paste)
-- Check evidence · [Catch the robot’s mistake](https://xendaro-open.dmcvay.chatgpt.site/#together/show-me-where)
-- Continue a project · [Pass a story along](https://xendaro-open.dmcvay.chatgpt.site/#together/pick-up-here)
-- Keep your voice · [Keep your funny words](https://xendaro-open.dmcvay.chatgpt.site/#together/keep-the-edit)
-- Practice · [Ask for a turn](https://xendaro-open.dmcvay.chatgpt.site/#together/rehearsal-mode)
-- Change one fact · [Change the ending](https://xendaro-open.dmcvay.chatgpt.site/#together/one-change)
+- Compare · [Teach an independent check](https://xendaro-open.dmcvay.chatgpt.site/#together/borrow-my-method)
+- Protect details · [Plan a private example](https://xendaro-open.dmcvay.chatgpt.site/#together/before-you-paste)
+- Check evidence · [Coach an evidence check](https://xendaro-open.dmcvay.chatgpt.site/#together/show-me-where)
+- Continue a project · [Model a useful handoff](https://xendaro-open.dmcvay.chatgpt.site/#together/pick-up-here)
+- Keep your voice · [Protect the author’s voice](https://xendaro-open.dmcvay.chatgpt.site/#together/keep-the-edit)
+- Practice · [Coach a pitch without a recording](https://xendaro-open.dmcvay.chatgpt.site/#together/rehearsal-mode)
+- Change one fact · [Test a change in assumptions](https://xendaro-open.dmcvay.chatgpt.site/#together/one-change)
 
-## Teens & school
+## Students & first ventures
 
-Try a school fair pitch. A judge wants to know who would pay for your product. Practice answering without stretching the truth.
+Pick a business, face three judges and give your pitch out loud. Practice here with fictional numbers.
 
 - Compare · [Price a sticker booth](https://xendaro-open.dmcvay.chatgpt.site/#teens/borrow-my-method)
 - Protect details · [Ask for a homework hint](https://xendaro-open.dmcvay.chatgpt.site/#teens/before-you-paste)
 - Check evidence · [Check a club deadline](https://xendaro-open.dmcvay.chatgpt.site/#teens/show-me-where)
 - Continue a project · [Resume a science project](https://xendaro-open.dmcvay.chatgpt.site/#teens/pick-up-here)
 - Keep your voice · [Keep your own voice](https://xendaro-open.dmcvay.chatgpt.site/#teens/keep-the-edit)
-- Practice · [Pitch a school fair idea](https://xendaro-open.dmcvay.chatgpt.site/#teens/rehearsal-mode)
+- Practice · [Practice my pitch](https://xendaro-open.dmcvay.chatgpt.site/#teens/rehearsal-mode)
 - Change one fact · [Test a school plan](https://xendaro-open.dmcvay.chatgpt.site/#teens/one-change)
 
 ## College & graduation

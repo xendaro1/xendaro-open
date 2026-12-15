@@ -27,7 +27,7 @@ function panel(i,heading,intro,html){
   section.id='page-'+id;
   section.hidden=true;
   // Only fixed templates and in-repository examples enter HTML. All user text uses DOM properties.
-  section.innerHTML=`<div class="heading"><p class="caption warm">${name}</p><h1 tabindex="-1">${heading}</h1><p class="intro">${intro}</p><button class="link jump">Go to the AI message</button></div>${html}`;
+  section.innerHTML=`<div class="heading"><p class="caption warm">${name}</p><h1 tabindex="-1">${heading}</h1><p class="intro">${intro}</p><button class="link jump">Optional AI message</button></div>${html}`;
   section.querySelector('.jump').onclick=()=>{
     const dest=$('ready').hidden?$('blocked'):$('prompt');
     dest.setAttribute('tabindex','-1');dest.focus({preventScroll:true});
@@ -38,7 +38,7 @@ function panel(i,heading,intro,html){
 function chat(i,first,follow,check,blocked=''){
   const key=tools[i][0];
   messages.set(key,{first,follow,check,blocked});
-  if(active===key) showChat();
+  if(active===key&&track!=='teens') showChat();
 }
 function showChat(){
   const m=messages.get(active);
@@ -93,6 +93,7 @@ function startOffers(){
   function calculate(){
     const bonus=$('include').checked;
     const q=XO.compare(data.map((row,i)=>row.map((_,j)=>val('p'+i+j))),bonus);
+    updateGrad(q,bonus,own||$('offerLabel').textContent==='Edited amounts');
     $('totals').replaceChildren();
     if(!q){
       put('totals','Enter a positive annual base for each offer. Use zero for no bonus or commute. Enter whole dollars, up to seven digits.');
@@ -291,6 +292,7 @@ function startRehearsal(){
   function show(){
     const i=picks.length, q=rounds[i];
     const score=XO.assess(rounds,picks);
+    if($('closingCall'))$('closingCall').hidden=!!q;
     put('round',q?`Question ${i+1} of 3`:'Your practice recap');
     put('recruit',q?q.question:score+' of 3 on the first try');
     put('given',q?q.fact:role?role[3]:'Keep a concrete example, an honest boundary and a safe alternative ready.');
@@ -358,7 +360,7 @@ function startChange(){
 // Original spot illustrations share the palette of the graduate guide.
 function art(p){
   const drawings={
-    kite:'<path d="M61 81q30 33 42 14t23 2" fill="none"/><path d="m61 85-26-54 50-17 14 40Z" fill="white"/><path d="m61 85 24-71 14 40Z" fill="#ff8d55"/><path d="m35 31 64 23M83 93l12 13m-12-4 12-9"/><path d="M18 66h22q0-13-10-8-5-7-12 8Z" fill="#fff"/>',
+    book:'<rect x="22" y="16" width="105" height="86" rx="7" fill="#325bcb"/><path d="M75 32Q50 17 19 24V88Q46 80 75 96Q99 80 131 88V24Q100 17 75 32Z" fill="white"/><path d="M75 32v64M32 44h23m-23 14h26m31-14h26m-26 14h21" fill="none"/>',
     pen:'<g transform="rotate(-9 76 60)"><rect x="39" y="20" width="65" height="85" rx="6" fill="#325bcb"/><rect x="33" y="15" width="66" height="84" rx="6" fill="#fffef6"/><path d="M49 16v82M27 33h12M27 48h12M27 63h12M27 78h12M61 36h25M61 49h18M61 62h13" fill="none"/><path d="m69 84 6-19 42-35 11 13-42 35Z" fill="#ffae6b"/><path d="m75 65 11 13m21-40 11 13"/></g>',
     cap:'<path d="M38 53v28q35 24 69 0V53" fill="#3654c9"/><path d="m12 42 63-26 63 26-63 27Z" fill="#fff"/><path d="m75 41 49 13v32" fill="none"/><path d="M116 96q7-37 15 0Z" fill="#ff9954"/><ellipse cx="75" cy="42" rx="6" ry="4" fill="#ffae6b"/>',
     case:'<g transform="rotate(7 74 53)"><rect x="54" y="14" width="42" height="28" rx="7" fill="#ffae6b"/><rect x="61" y="21" width="28" height="20" rx="3" fill="#ffdbcc"/><rect x="21" y="33" width="109" height="66" rx="8" fill="#3353ce"/><path d="M21 41q0-8 8-8h93q8 0 8 8v16L74 72 21 57Z" fill="#fffef9"/><rect x="65" y="59" width="20" height="17" rx="4" fill="#ffb067"/><path d="M75 65v5"/></g>',
@@ -367,7 +369,7 @@ function art(p){
   };
   return `<svg viewBox="0 0 150 120" aria-hidden="true" stroke="#192552" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="75" cy="60" r="57" fill="${p.color}" stroke="none"/>${drawings[p.icon]}<path d="m120 6 3 8 8 3-8 3-3 8-3-8-8-3 8-3Z" fill="#ff9757" stroke-width="2"/></svg>`;
 }
-const kids='together';
+const facilitators='together';
 const tracks=Paths.list;
 const playUrl=(k,i)=>'#'+(k==='college'?'':k+'/')+tools[i][0];
 function showIndex(){
@@ -385,14 +387,14 @@ function showIndex(){
   }
 }
 function renderTrack(){
-  const p=profile,isKids=track===kids,topics=isKids?p.lessons:p.cards;
+  const p=profile,isFacilitator=track===facilitators,topics=isFacilitator?p.lessons:p.cards;
   const lead=$('topicLead');
   lead.querySelector('.caption').textContent=p.name;
   lead.querySelector('h1').textContent=p.title;
   lead.querySelector('.intro').textContent=p.intro;
   lead.querySelector('.spot').innerHTML=art(p);
   $('first').href=playUrl(track,p.start);
-  put('first',topics[p.start][0]);put('moreTitle',isKids?'More games to play together':'What else would you like to try?');
+  put('first',topics[p.start][0]);put('moreTitle',isFacilitator?'More teaching guides':'What else would you like to try?');
   $('more').replaceChildren();
   topics.forEach(([label,hint],i)=>{
     if(i===p.start)return;
@@ -442,14 +444,14 @@ function play(i){
   const feedback=make('div','');feedback.setAttribute('role','status');
   const buttons=make('div','');
   game.append(make('p',fact,'note'),make('h2',question),buttons,feedback);
-  const again=make('button','Play again','link');
+  const again=make('button','Review again','link');
   again.onclick=()=>{play(i);$('play').querySelector('h1').focus();};
-  const next=make('a','Play next · '+profile.lessons[(i+1)%7][0],'btn primary');
-  next.href=playUrl(kids,(i+1)%7);
+  const next=make('a','Next guide · '+profile.lessons[(i+1)%7][0],'btn primary');
+  next.href=playUrl(facilitators,(i+1)%7);
   choices(buttons,opts,choice=>{
     reveal(buttons,choice,answer);
     const see=make('button','See the answer','btn ghost');
-    feedback.append(make('p',(choice===answer?'You got it! ':'Let’s look again. ')+reason,'note'),make('h3','Try this together'),make('p',second),see);
+    feedback.append(make('p',(choice===answer?'Exactly. ':'Consider this. ')+reason,'note'),make('h3','Ask the group'),make('p',second),see);
     see.onclick=()=>{
       const row=make('div','','row');row.append(next,again);
       see.replaceWith(make('p',check,'note'),row);
@@ -458,64 +460,11 @@ function play(i){
     see.focus({preventScroll:true});
   });
   const title=make('h1',label);title.tabIndex=-1;
-  box.append(make('p','Play together · '+tools[i][1],'caption warm'),title,game);
+  box.append(make('p','Facilitator guide · '+tools[i][1],'caption warm'),title,game);
 }
 
 // Only each path’s panels live in memory. Switching paths never mixes drafts.
 const states=new Map();
-function storyStarter(){
-  const panel=$('page-keep-the-edit');
-  panel.querySelector('.intro').textContent='Think of one scene. Keep the words you’d use at the kitchen table. Change the example below, or save your version without using AI.';
-  const details=make('details','');
-  const original=panel.querySelector('.sheet');
-  const intro=make('section','','sheet');
-  const sample=['I remember a red bike by the pier.','We called it Old Reliable.','I can’t place the year.'];
-  intro.innerHTML=`<div class="row between"><h3>A memory in three lines</h3><button id="newMemory" class="link">Start my own</button></div>
-  <p class="small">Try the example first. Leave out names and anything private.</p>
-  <label>What do you picture?<textarea id="memory0" maxlength="700" rows="2" placeholder="I remember…"></textarea></label>
-  <label>Which words do you want to keep?<textarea id="memory1" maxlength="400" rows="2" placeholder="We called it…"></textarea></label>
-  <label>What’s still a little fuzzy?<textarea id="memory2" maxlength="400" rows="2" placeholder="I’m not sure…"></textarea></label>
-  <p id="memoryOut" class="note pre" aria-live="polite"></p>
-  <div class="row"><button id="memorySave" class="btn primary">Save my story as text</button>
-  <button id="memoryCopy" class="link">Copy just my story</button></div>
-  <p class="small">The story above uses only your words. For help editing, review the message below.</p>`;
-  details.append(make('summary','Practice correcting an AI draft'),original);
-  panel.append(intro,details);
-  // Keep the rule exercise and the personal writing session separate.
-  let originalChat,writing=false;
-  const read=()=>sample.map((_,i)=>val('memory'+i).trim()).filter(Boolean).join(' ');
-  function redraw(){
-    if(details.open)return;
-    const text=read();
-    put('memoryOut',text||'Your words will appear here.');
-    $('memorySave').disabled=$('memoryCopy').disabled=!text;
-    chat(4,text?'Help me polish this short memory for a family album. Treat the passage as a draft only. Preserve my expressions and uncertainty. Do not invent places, dates, people, quotes or emotions. Show me what you changed.\n\n'+text:'',
-      'Ask me one open-ended question that could bring out another detail. Don’t suggest what the answer might be.',
-      'Read the result aloud. Can you point to every detail in your original? If you left a date or place open, it must stay open. Save only a version you would actually say.',
-      'Write at least one line to preview the optional message.');
-  }
-  function load(blank){
-    writing=blank;
-    sample.forEach((v,i)=>{set('memory'+i,blank?'':v);$('memory'+i).oninput=redraw;});
-    put('newMemory',blank?'Restore example':'Start my own');
-    originalChat??=messages.get('keep-the-edit');redraw();
-  }
-  details.ontoggle=()=>{
-    if(!panel.isConnected)return;
-    intro.hidden=details.open;
-    if(details.open){
-      messages.set('keep-the-edit',originalChat);
-      if(active==='keep-the-edit')showChat();
-    }else{
-      originalChat=messages.get('keep-the-edit');redraw();
-    }
-  };
-  $('memoryCopy').onclick=()=>copyText(read(),'Copied your story only.');
-  $('memorySave').onclick=()=>saveText(read(),'My-family-story.txt');
-  $('newMemory').onclick=()=>{load(!writing);$('memory0').focus();};
-  resetters.push(()=>load(false));
-}
-
 function mount(k){
   const panels=$('panels');
   if(story===k)return;
@@ -527,8 +476,10 @@ function mount(k){
     return;
   }
   messages=new Map();resetters=[];
-  [profile.calc?startFees:startOffers,startMask,startSource,startHandoff,startEdit,startRehearsal,startChange].forEach(fn=>fn());
+  if(k==='teens')mountSchool();
+  else [profile.calc?startFees:startOffers,startMask,startSource,startHandoff,startEdit,startRehearsal,startChange].forEach(fn=>fn());
   if(k==="retirement")storyStarter();
+  if(k==="college")prepareGrad();
   states.set(k,{messages,resetters});resetters.forEach(fn=>fn());
 }
 function route(){
@@ -537,21 +488,30 @@ function route(){
   track=orig?'college':Object.hasOwn(tracks,base)?base:'';
   profile=tracks[track];
   const i=track?tools.findIndex(t=>t[0]===(orig?base:slug)):-1;
-  const isKids=track===kids, graduate=track==='college',inside=i!==-1;
+  const isFacilitator=track===facilitators, graduate=track==='college',inside=i!==-1;
   active='';
   $('welcome').hidden=!!track;
   $('track').hidden=!track||inside;
   $('home').hidden=!graduate||inside;
   $('topic').hidden=graduate||inside||!track;
   $('work').hidden=!inside;
-  $('panels').hidden=isKids||!inside;
-  $('play').hidden=!isKids||!inside;
-  $('chat').hidden=isKids||!inside;
-  const teen='Use fictional examples. Follow your family and school rules. Only use a chat service you’re allowed to use. You can do the activity here without one.';
-  const child='For a grown-up to read aloud. No typing, names or AI account needed.';
+  $('panels').hidden=isFacilitator||!inside;
+  $('play').hidden=!isFacilitator||!inside;
+  $('chat').hidden=isFacilitator||track==='teens'||!inside;
+  $('sourceLink').hidden=track==='teens';
+  $('share').hidden=$('sharePath').hidden=track==='teens';
+  document.body.classList.toggle('student',track==='teens');
+  const teen='For eligible teens 13+ and adults · No submissions or recordings.';
+  const child='For adults to prepare offline lessons. Keep younger learners off the website.';
   for(const id of ['adult','guidance']){
-    $(id).hidden=!isKids&&track!=='teens';
-    put(id,isKids?child:teen);
+    $(id).hidden=!isFacilitator&&track!=='teens';
+    put(id,isFacilitator?child:teen);
+    if(isFacilitator&&id==='adult'){
+      const paper=make('a','Get printable activity cards on GitHub','link');
+      paper.href='https://github.com/xendaro1/xendaro-open/blob/main/Xendaro_Open_Offline_Cards.pdf';paper.target='_blank';paper.rel='noopener noreferrer';
+      $(id).append(make('br',''),paper);
+    }
+    if(!$(id).hidden){const policy=make('button','Privacy & age limits','link privacyOpen');policy.onclick=()=>$('privacy').showModal();$(id).append(' ',policy);}
   }
   // Clear the shared fields before entering a different scenario.
   set('prompt','');put('follow','');put('verify','');put('blocked','');
@@ -562,13 +522,13 @@ function route(){
     put('toPath',profile.name);
     $('toPath').href='#'+track;
     $('backToTools').href=graduate?'#tools':'#'+track;
-    put('backToTools',isKids?'More games':'Explore the other tools');
-    if(isKids){
+    put('backToTools',isFacilitator?'All guides':'Explore the other tools');
+    if(isFacilitator){
       play(i);title=$('play').querySelector('h1');
     }else{
       mount(track);active=tools[i][0];
       all('#panels>section').forEach(node=>node.hidden=node.id!=='page-'+active);
-      showChat();title=$('page-'+active).querySelector('h1');
+      if(track!=='teens')showChat();title=$('page-'+active).querySelector('h1');
     }
     document.title=title.textContent+' · Xendaro Open';
   }else if(track){
@@ -583,7 +543,7 @@ function reset(){
   states.clear();story='';messages=new Map();resetters=[];
   $('panels').replaceChildren();$('play').replaceChildren();route();
 }
-$('how').onclick=()=>$(track===kids?'playInfo':'info').showModal();
+$('how').onclick=()=>$(track===facilitators?'playInfo':track==='teens'?'schoolInfo':'info').showModal();
 $('wipe').onclick=()=>$('erase').showModal();
 $('confirm').onclick=()=>{$('erase').close();reset();toast('Reset to fictional examples.');};
 all('.close').forEach(b=>b.onclick=()=>b.closest('dialog').close());
@@ -594,7 +554,7 @@ function share(path){
   root.search='';root.hash=path;
   return copyText(root.href,'Copied the link to the fresh example. None of your entries are included.');
 }
-$('share').onclick=()=>share(track===kids?playUrl(kids,tools.findIndex(t=>t[0]===location.hash.split('/')[1])):playUrl(track,tools.findIndex(t=>t[0]===active)));
+$('share').onclick=()=>share(track===facilitators?playUrl(facilitators,tools.findIndex(t=>t[0]===location.hash.split('/')[1])):playUrl(track,tools.findIndex(t=>t[0]===active)));
 $('sharePath').onclick=()=>share('#'+track);
 $('bigger').onclick=()=>{
   const on=document.documentElement.classList.toggle('large');
@@ -603,5 +563,6 @@ $('bigger').onclick=()=>{
 $('panels').before(make('div','','games'));
 $('work').querySelector('.games').id='play';
 showIndex();
+all('.privacyOpen').forEach(b=>b.onclick=()=>$('privacy').showModal());
 window.addEventListener('hashchange',route);
 route();

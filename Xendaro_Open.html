@@ -171,6 +171,55 @@ table{font-size:.93rem}#work h1{font-size:2.43rem}.row .btn{padding:11px 12px}.s
 @media(max-width:375px){.nav{width:100%;justify-content:space-between}header{gap:0}.path{gap:10px;padding:14px 10px}.path svg{width:54px}.path h2{font-size:1.1rem}.large .path svg{display:none}.large .output{padding:10px}.large .card{padding:12px}.large table{font-size:.83rem}}
 
 
+.limit{margin-top:8px;font-size:.95rem;color:var(--sub)}
+.limit .link,.privacyOpen{min-height:38px;text-decoration:underline;text-underline-offset:3px}
+#privacy{max-height:85dvh;overflow:auto;width:min(92%,650px);overscroll-behavior:contain}
+#privacy h3{margin-top:21px}#privacy .close:first-child{float:right}#privacy .btn{margin-top:24px}
+#privacy a{color:var(--blue);text-decoration:underline;overflow-wrap:anywhere}
+#adult,#guidance{font-size:.96rem;background:transparent;border-left:0;margin:0 0 14px;padding:0;color:var(--sub)}
+#adult .link,#guidance .link{display:inline;min-height:0;padding:5px 0}
+#gradHeadline{font-size:clamp(1.85rem,3vw,2.55rem)}.grad .output{margin-top:0}
+#whatIf{margin-top:16px;border-color:transparent}
+#priorities,#ventures{gap:7px;margin:12px 0 18px}
+#work button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+#priorities .btn,#ventures .btn{padding:10px 14px}
+#newMemory,#memoryDemo .btn,#spoken .btn,#deliver .btn,#nextQ,#nextGrad .row,#closingCall .row{margin-top:14px}
+#memoryDemo blockquote{margin:10px 0 4px;font:1.48rem/1.42 Georgia,serif;letter-spacing:-.02em}
+#memoryPreview{margin-top:22px;border-top:1px solid var(--border);padding-top:22px}
+#memoryOut{font:1.27rem/1.5 Georgia,serif;margin:10px 0 20px}
+#memoryStatus:not(:empty){background:#dff7eb;color:#174b37;padding:15px;border-radius:12px;overflow-wrap:anywhere}
+#storyForm,#recruit,#memoryStatus{scroll-margin-top:14px}
+#gradWhy,#memoryStatus,.receipt p,#recruit+.sub{line-height:1.48}
+#recruit+.sub,#deliver,#lab1 h2,#lab2 h2,#lab3 h2,#lab4 h2{margin:13px 0}
+#speakTitle,#objection{font-size:1.35rem;margin-top:15px;scroll-margin-top:20px}
+.receipt{background:#f3f7ff;border:1px solid #ccd8f8;border-radius:14px;padding:20px;margin-top:18px}
+.receipt strong{font-size:.95rem;color:var(--blue);display:block}
+.receipt p+strong{margin-top:14px}
+#pitchCard p{margin-top:0}
+#verdict .row{margin-top:14px}#verdict h3{margin-top:15px}
+#lab1 .link,#lab2 .link,#lab3 .link,#lab4 .link{margin-left:12px}
+#page-rehearsal-mode .choice{font-size:1.05rem}
+#page-borrow-my-method .jump,#page-rehearsal-mode .jump,#page-keep-the-edit:has(#newMemory) .jump{display:none}
+#toAsk{display:block;color:#fff;text-decoration:underline;margin:6px 0 0}#nextGrad{scroll-margin-top:14px}
+#priorities{display:grid;grid-template-columns:1fr 1fr}
+#work #priorities .btn{margin:0;font-size:1rem;padding:10px 4px}
+#work.student .heading .intro{font-size:1rem}
+#work .sheet [role=status]:not(:empty){overflow-wrap:anywhere}
+#work .chat{margin-top:24px}
+@media(max-width:680px){
+  .student .crumbs,#work .crumbs{margin-bottom:8px}
+  #priorities .btn,#ventures .btn{font-size:.94rem;padding:9px 11px}
+  .student #work .heading{margin-bottom:10px}
+  #memoryPreview .btn,#newMemory,#memorySave,#deliver .btn,#nextQ,#whatIf,#nextGrad .btn{width:100%}
+  .limit{line-height:1.2}.limit .link{min-height:34px}
+  #work .crumbs{flex-wrap:wrap;gap:2px 10px}
+  .student .sheet .btn{min-height:48px}
+  #recruit{font-size:1.6rem}
+  #answerCard{padding:20px}
+  .large #ventures .btn,.large #priorities .btn{font-size:1rem}
+}
+
+
 </style>
 </head>
 <body>
@@ -186,20 +235,20 @@ Xendaro <span>Open</span></a>
 <section id="welcome">
   <div class="welcomeIntro">
     <h1 tabindex="-1">AI for <em>everyday life.</em></h1>
-    <p class="intro">Pick something you’d like to do. Practice here for free, then try it with ChatGPT or Claude if you like.</p>
+    <p class="intro">Choose a situation and try it for free. No account needed here.</p><p class="limit">For adults and eligible teens 13+ <button class="link privacyOpen">Privacy &amp; age limits</button></p>
   </div>
   <nav id="paths" aria-label="Choose a starting point"></nav>
-  <div id="quick"><strong>Just want to try one?</strong> <a href="#retirement/show-me-where">Check a travel ad</a><a href="#career/rehearsal-mode">Push back on a deadline</a><a href="#one-change">Try a quick challenge</a></div>
+  <div id="quick"><strong>Start with one activity</strong><a href="#retirement/keep-the-edit">Tell a story</a><a href="#borrow-my-method">Compare job offers</a><a href="#teens/rehearsal-mode">Practice a pitch</a></div>
 </section>
 <div id="track" hidden>
-<div class="crumbs"><a href="#start">All paths</a><button class="link" id="sharePath">Share this path</button></div>
+<div class="crumbs"><a href="#start">All paths</a><button class="link" id="sharePath">Copy path link</button></div>
 <p id="adult" class="note" hidden></p>
 <div id="home" hidden>
 <section class="hero">
 <div class="lead">
 <p class="caption warm">Life after college</p>
 <h1 tabindex="-1">Two job offers.<br><em>Which one wins?</em></h1>
-<p class="intro">A signing bonus can change the answer. Compare two offers, then ask ChatGPT or Claude what you might have missed.</p>
+<p class="intro">See how a one-time bonus changes the math. Leave with a question to ask the recruiter.</p>
 <a href="#borrow-my-method" class="btn primary">Compare offers</a>
 <p class="meta">Try the example first. No sign-up here.</p>
 </div>
@@ -237,16 +286,16 @@ Xendaro <span>Open</span></a>
 <div id="topicLead"><div><p class="caption warm"></p><h1 tabindex="-1"></h1><p class="intro"></p><a class="btn primary" id="first"></a></div><div class="spot" aria-hidden="true"></div></div>
 <h2 id="moreTitle" tabindex="-1">More to try</h2><nav id="more" aria-label="Other activities"></nav></section></div>
 <div id="work" hidden>
-<div class="crumbs"><a id="toPath" href="#college">College &amp; graduation</a><button class="link" id="share">Share this example</button></div>
+<div class="crumbs"><a id="toPath" href="#college">College &amp; graduation</a><button class="link" id="share">Copy example link</button></div>
 <p id="guidance" hidden class="note"></p><div id="panels"></div>
 <section class="chat" id="chat">
-<div class="chatHead"><div><p class="caption">Take it to a chat</p><h2>Try this with AI</h2></div></div>
-<p>Read the message below. Copy it, open your preferred chat, then paste and send it there.</p>
+<div class="chatHead"><div><p class="caption">Optional • use your own assistant</p><h2>Try this with AI</h2></div></div>
+<p>This step is optional. Read the message. Tap Copy message, open a chat, then paste it into the message box. Come back here to check the reply.</p>
 <p id="blocked" role="status"></p>
 <div id="ready">
 <label class="sr" for="prompt">First message to copy</label><textarea id="prompt" rows="6" readonly></textarea>
 <div class="row actions"><button class="btn primary" data-copy="prompt">Copy message</button><a class="btn ghost" href="https://chatgpt.com/" rel="noopener noreferrer" target="_blank">Open ChatGPT</a><a class="btn ghost" href="https://claude.ai/new" rel="noopener noreferrer" target="_blank">Open Claude</a></div>
-<p class="small">The links open a new tab. Your message stays here until you paste it. Your chat provider may ask you to sign in.</p>
+<p class="small">On a phone, press and hold in the message box and tap Paste. The chat opens separately and may ask you to sign in. You choose what to send.</p>
 <details><summary>What do I ask next?</summary><p id="follow"></p><button class="btn ghost" data-copy="follow">Copy follow-up</button></details>
 <details><summary>How do I check the answer?</summary><p id="verify"></p></details>
 </div>
@@ -254,14 +303,31 @@ Xendaro <span>Open</span></a>
 <div class="row between"><a class="back" id="backToTools" href="#tools">Explore the other tools</a><a class="back" href="#start">Switch paths</a></div>
 </div>
 </main>
-<footer><p><a href="https://github.com/xendaro1/xendaro-open" target="_blank" rel="noopener noreferrer">Open source on GitHub</a> · Independent of AI providers and UF.<br>Fictional examples. Entries stay in this tab until you copy or save them.</p><button class="link" id="wipe">Clear my entries</button></footer>
-<dialog id="playInfo"><button class="link close">Close</button><h2>Play together</h2>
-<ol><li>Pick any story and read it aloud together.</li><li>Let the child choose an answer and tell you what clue they used.</li><li>Try the new question. Make up a different ending or trade roles.</li></ol>
-<p>Everything you need is on the page. Use pretend details and leave names and personal information out.</p></dialog>
+<footer><div><p>For adults and teens who meet the local age of digital consent and are at least 13.</p><button class="link privacyOpen">Privacy &amp; age limits</button><span id="sourceLink"> · <a href="https://github.com/xendaro1/xendaro-open" target="_blank" rel="noopener noreferrer">Source on GitHub</a></span></div><button class="link" id="wipe">Clear my entries</button></footer>
+<dialog id="privacy" aria-labelledby="privacyTitle">
+<button class="link close">Close</button><p class="caption">Xendaro Open</p>
+<h2 id="privacyTitle">Privacy & age limits</h2>
+<p>Updated December 14, 2026. This website is for adults and teens who are at least 13 and meet the local age of digital consent, whichever is higher. If you are younger, please leave the site. A parent or teacher can lead an activity on paper.</p>
+<h3>What stays on your device?</h3>
+<p>Our practice code uses your choices and drafts in this tab. It does not send them to Xendaro, an AI service, a school or a judge. It does not create accounts, store scores on a server, set cookies, run advertising or analytics, use the microphone or request photos, files or location.</p>
+<p>The student path uses fictional examples and buttons. No submission, free writing or chat account is needed. We do not ask for a date of birth or knowingly collect children’s personal information.</p>
+<h3>What happens when you visit?</h3>
+<p>Opening a hosted page sends technical information such as an IP address and browser details to hosting infrastructure. ChatGPT Sites and its providers may process logs or use cookies for functions such as security, delivery and analytics. Xendaro does not control all hosting records or their retention. See OpenAI’s <a href="https://openai.com/policies/privacy-policy/" target="_blank" rel="noopener noreferrer">privacy policy</a> and <a href="https://openai.com/policies/cookie-policy/" target="_blank" rel="noopener noreferrer">cookie policy</a>. When you open a downloaded file offline, the exercises need no network connection.</p>
+<h3>What do you control?</h3>
+<p>Choose Clear my entries to reset this tab, including hidden drafts. That does not clear browser history, hosting records, keyboard services, clipboard copies, chats or downloads. Shared exercise links contain only the example. If you open another service it receives its own visit. Anything you paste there is subject to its rules. Skip sensitive material.</p>
+<h3>Questions or a possible mistake?</h3>
+<p>Parents, teachers and other adults can contact Xendaro at <a href="mailto:founder@xendaro.com">founder@xendaro.com</a> for access, correction or deletion requests. Include the page and approximate time. Do not send a student’s name, private documents or screenshots. We use correspondence to respond, investigate and address the request. We retain it only as needed for that purpose and applicable obligations.</p>
+<button class="btn primary close">Done</button>
+</dialog>
+<dialog id="playInfo"><button class="link close">Close</button><h2>For facilitators</h2>
+<p>Choose one skill. Try the scenario privately. Then put the device away and lead a discussion using the question and evidence check. No student login, roster or recording is needed.</p></dialog>
+<dialog id="schoolInfo"><button class="link close">Close</button><h2>How to practice</h2>
+<p>Pick a fictional example. Choose an answer and read the explanation. In the pitch rehearsal, hide your script, speak out loud, then take a judge’s follow-up. No microphone, chat or account is needed. Nothing is submitted.</p>
+<p>For eligible teens 13+ who meet the local digital-consent age. Follow school and family rules. This is independent practice, with no competition scores.</p></dialog>
 <dialog id="info"><button class="link close">Close</button><h2>How it works</h2>
-<ol><li>Pick any path. No age or account needed here. Kids can play with a grown-up on this page. Teens should follow family and school rules and use only services they’re allowed to use.</li><li>Try the example first. Where available, choose <strong>Copy message</strong>.</li><li>Open ChatGPT or Claude. Tap the message box, paste the text and press send.</li><li>Come back here for the follow-up and the answer check.</li></ol>
+<ol><li>Pick a situation and try the example. Complete it here for free. No AI account is needed.</li><li>Try the example first. Where available, choose <strong>Copy message</strong>.</li><li>Use only a service you are allowed to use. Open ChatGPT or Claude, paste the reviewed text and press send.</li><li>Come back here for the follow-up and the answer check.</li></ol>
 <p>Prefer another assistant? Paste the same message there. Skip private documents, passwords and anything you don’t have permission to share.</p>
-<p class="small">There’s no AI running on this page. It uses local calculations and written exercises. Copies can stay on your clipboard. Your AI service sees what you paste into it.</p>
+<p class="small">There’s no AI running on this page. It uses local calculations and written exercises. Copies can stay on your clipboard. Your AI service sees what you paste into it. See Privacy &amp; age limits for hosting information.</p>
 </dialog>
 <dialog id="erase"><h2>Clear entries on all paths?</h2><p>This will reset your work to the examples. Anything you’ve copied, downloaded or sent stays where you put it.</p><div class="row"><button class="btn ghost close">Cancel</button><button class="btn primary" id="confirm">Clear and reset</button></div></dialog>
 <dialog id="manual"><h2>Copy this text</h2><p>Press and hold the text, choose Select All, then Copy.</p><textarea id="copyText" rows="7" readonly aria-label="Text to copy"></textarea><button class="btn primary close">Done</button></dialog>
@@ -375,23 +441,24 @@ const Paths=(()=>{
   const yn=['Yes','No'];
   const list={
     together:{
-      name:'Kids & grown-ups', short:'Explore together', color:'#ffdfab', icon:'kite',
-      hook:'Catch a robot making a mistake in a story.',
-      title:'Can you fool the robot?', intro:'Read the story aloud together. Let the child pick first, then ask what clue helped. All seven games work right here.',
+      name:'Parents & educators',short:'Facilitation guide',color:'#ffdfab',icon:'book',
+      hook:'Plan an offline discussion with seven teaching guides.',
+      title:'Lead a discussion without logins.',intro:'Prepare on your device, then put it away. Each guide gives you an opening question, a common misconception and a way to check understanding.',
       start:2, lessons:[
-        ['Pack a picnic','Count the fruit before you trust the robot.','Four friends need two apples each. We have six apples. The robot says we have enough.','What could you do to check?',['Count four pairs of apples','Count the lunch bags','Ask the robot to promise'],0,'Make four pairs with your fingers. We need eight apples and have six. We’re two short.','If two friends each bring one apple, do we have enough?','Yes, now we have eight. Try drawing the four pairs together.'],
-        ['Invent a secret clubhouse','Make up a place for a story.','A robot wants to write about your clubhouse. It asks where you live.','What should we tell it?',['Our street and house number','Our school and class','It’s on a cloud shaped like a whale'],2,'A made-up place is all the story needs. Keep real names, addresses and school details out.','What could we call the club without using anyone’s name?','Try the Cloud Explorers. Let the child invent the club’s first rule.'],
-        ['Catch the robot’s mistake','Which part of the story did it make up?','“A little fox saw muddy paw prints by the pond. A duck was swimming.” The robot says the duck made the prints.','What do we really know?',['The duck made them','The fox saw prints','The fox made them'],1,'The story says the fox saw prints. It never tells us who made them. A good answer can be “we don’t know yet.”','What new sentence would prove the duck made those prints?','Try “The fox watched the duck make those very prints.” Ask the child to invent a different ending.'],
-        ['Pass a story along','Give the next storyteller a helpful clue.','A dragon is trying to return a lost red hat. The dragon has asked a mouse, who says it belongs to someone tall.','What does the next storyteller need?',['A dragon is looking for the tall owner of a red hat','The tall owner is definitely a giant','The dragon found a shoe'],0,'The first clue keeps the problem and the facts. We still get to invent the ending.','What would you ask next?','Try “Who is tall enough to see over the trees?” Take turns adding a sentence.'],
-        ['Keep your funny words','Teach the robot how you tell stories.','Your story says “The frog went SPLAT!” The robot changes it to “The frog landed.” You liked SPLAT.','What rule would help next time?',['Make every word louder','Keep the funny sound words','Take out every frog'],1,'You named what made the story yours. Now the rule works for other stories too.','Tell it how to fix “The bee flew by.”','Try “The bee went BZZZ!” When might you want a quiet word instead?'],
-        ['Ask for a turn','Practice a friendly request.','A friend is making a long train track with the only blue bridge. You’d like to use it too.','Which words could you try?',['Give it to me now','I never get anything','May I have a turn when your train is across?'],2,'That tells your friend what you want and gives them time to finish.','Grown-up, play the friend. Say “I need it for one more trip.”','Let the child try a reply. Then trade roles. Does everyone know when the turn changes?'],
-        ['Change the ending','One new fact can change your plan.','The puppet show starts when the big clock rings. It hasn’t rung yet. The robot says the show has started.','Is the robot right?',['Yes','No'],1,'The rule says to wait for the ring.','Ding! Now the big clock rings. Has the show started?','Yes. Ask if a louder audience would have changed the answer without the bell.']
+        ['Teach an independent check','Help a group test arithmetic without a second chatbot.','A fictional quote says four identical packs of six items contain 20 items in total.','What is the best independent check?',['Arrange four groups of six counters','Ask for a more confident answer','Read the same total twice'],0,'The product is 24. A second explanation from the same source can repeat the original mistake.','Ask how many items are missing from a box that actually holds 20.','Four are missing. Have the group explain how it counted before you share the total.'],
+        ['Plan a private example','Teach the same task without gathering personal details.','A colleague wants everyone to submit a screenshot from a personal account for a writing exercise.','What could you use instead?',['A real screenshot with a cropped header','A real account with a fake display name','A short fictional message printed on paper'],2,'An invented message avoids collecting information embedded in screenshots, usernames and other context.','What details does the writing task actually need?','A purpose and intended audience are usually enough. Keep personal devices closed.'],
+        ['Coach an evidence check','Practice separating a quotation from a guess.','A fictional event report says “After we put up posters, attendance rose.” The summary credits the posters for all the growth.','Which conclusion can the group defend?',['The posters caused all of the change','Attendance rose after the posters went up','The posters made no difference'],1,'The report establishes a sequence. It does not isolate the effect of the posters.','Ask the group to offer a second explanation.','A schedule change could also affect turnout. Ask what additional evidence would help distinguish the explanations.'],
+        ['Model a useful handoff','Keep decisions separate from tentative plans.','A group has chosen a date for a showcase but has no venue confirmation.','What belongs in a handoff to another facilitator?',['Date agreed. Venue still open. Check availability.','The showcase is fully booked.','Everyone’s contact information.'],0,'The next person needs a specific action and a clear gap.','Ask which part would become stale first.','Availability changes. Recheck it with the venue instead of treating a previous inquiry as a booking.'],
+        ['Protect the author’s voice','Turn feedback into an editing rule.','A draft replaces a speaker’s everyday expression with a formal phrase. The meaning changes.','What rule could you model?',['Make every sentence formal','Keep the original expression unless the speaker asks for a change','Remove the original example'],1,'Ask permission before changing someone’s voice. Use invented dialogue when practicing.','When might a different wording be appropriate?','An author may want a formal introduction for a specific audience. Let them choose.'],
+        ['Coach a pitch without a recording','Practice giving feedback on a business idea.','The group is practicing a product pitch with a fictional case. No individual scores are needed.','How can you coach the next attempt?',['Collect everyone’s video','Publish a leaderboard','Ask for one claim and the evidence behind it, then invite a retry'],2,'A live exchange gives immediate practice without a class roster, recordings or a permanent score.','Ask what would count as evidence of demand.','A sale at a known price provides different evidence from an informal preference.'],
+        ['Test a change in assumptions','Design a short discussion about the limits of a claim.','The text says that up to 15 teams may be selected. Ten apply.','Does the text guarantee every team a place?',['Yes','No'],1,'A maximum is a ceiling. The selection process still matters.','Now 12 teams apply. Does the answer change?','No. Change the rule to automatic admission for the first 15 and discuss why that would matter.']
       ]
     },
+
     teens:{
-      name:'Teens & school',short:'School & first projects',color:'#c9eddc',icon:'pen',
-      hook:'Pitch a small business or ask for a hint on homework.',
-      title:'Can I sell this idea?', intro:'Try a school fair pitch. A judge wants to know who would pay for your product. Practice answering without stretching the truth.',
+      name:'Students & first ventures',short:'School & first projects',color:'#c9eddc',icon:'pen',
+      hook:'Rehearse a business pitch and defend the numbers.',
+      title:'Can I sell this idea?', intro:'Pick a business, face three judges and give your pitch out loud. Practice here with fictional numbers.',
       start:5,
       cards:[
         ['Price a sticker booth','Compare a table fee with paying a share of every sale.'],
@@ -399,20 +466,10 @@ const Paths=(()=>{
         ['Check a club deadline','Does a sign-up form guarantee a spot?'],
         ['Resume a science project','Carry observations forward without making up results.'],
         ['Keep your own voice','Make a club announcement sound like a student wrote it.'],
-        ['Pitch a school fair idea','Answer three judge questions about demand, cost and proof.'],
+        ['Practice my pitch','Answer three judge questions about demand, cost and proof.'],
         ['Test a school plan','Change a deadline, a score or the rules for slides.']
       ],
       calc:{situation:'The fair offers two booth deals. You keep the same sale price and pay the same supply costs with either one. Compare only the fees.',unit:'stickers sold',a:'Flat table fee',b:'Fee per sale',rates:[[12,0],[0,1]],n:8,alt:16,max:40,tip:'A cheaper booth can still lose money. Check your selling price and supply cost too.'},
-      mask:['Ask for a hint','Mika Hill · mika@example.org · Blue Room School\nI got 3x + 6 = 21. I’m stuck on which step to try first.','Mika Hill','Give me one hint for the fictional practice question below. Let me try it. Do not solve it or provide work I could turn in.','I subtracted 6 on each side. What question should I ask myself next?','You should still be doing the work. With the example, subtracting 6 leaves 3x = 15. Check the class rules before using any assistant.'],
-      source:['Everyone who signs up gets a seat.','sign up','Students may sign up by Friday. If more than 12 apply, the club will draw names.','Signing up by Friday puts you in the running. With more than 12 applicants, the draw decides who gets in.',2],
-      notes:['Compare how tall two bean plants grew.','Both started at 4 cm. On day seven, A was 9 cm and B was 7 cm.','I don’t know whether both got the same water.','Check the measurement units in my notebook.','Ask me to calculate each change, then ask what we can conclude.'],
-      edit:['Attendance at this extraordinary occasion is highly encouraged.','Want to trade books? Bring one to the library at lunch.','writing an invitation','lead with the activity, then say what to bring and when.','Keep required event wording exactly as supplied.','Stiff invitation'],
-      role:['a student presenting a sticker booth at a school fair','a fair judge','possible customers, the margin on a sticker and what to try next','Separate interest from sales, count costs and test an idea before ordering more.'],
-      rounds:[
-        turn('“Who would buy these?”','Ten classmates saw the designs. Six picked a favorite. Nobody has paid.',['Six customers are ready to buy.','Six of ten picked a favorite. I still need to test the price.','Everybody at school likes stickers.'],1,'Choosing a design tells you about taste. Asking who will pay a stated price tests demand.'),
-        turn('“You sell one for $3. How much do you keep?”','Each sticker costs $1 to make. There is also a $12 table fee for the day.',['$2 per sale before the table fee. Six sales cover that fee.','$3 on every sticker.','$2 profit no matter how many I sell.'],0,'Six times $2 covers $12. With no other costs, the seventh sale produces the first $2 of profit.'),
-        turn('“Should you print 200 tonight?”','Your budget allows a ten-sticker test and one more fair next week.',['Yes, the poll proves demand.','Print 200 and see what happens.','I’ll bring ten, count actual $3 sales and use that to plan next week.'],2,'A small test gives you something measurable to bring back to a judge.')
-      ],
       pairs:[
         flip('Team deadline','The club accepts entries through 5 p.m. Friday. It’s 4 p.m. Friday.','Can we enter on time?',yn,0,'It is now 5:15 p.m. Friday.',1,'“Through 5” includes 5 but excludes 5:15.'),
         flip('Practice score','You need at least eight correct out of ten. You got seven.','Did you reach the goal?',yn,1,'One more answer is now counted correct.',0,'Eight meets a goal of at least eight.'),
@@ -488,7 +545,7 @@ const Paths=(()=>{
     },
     retirement:{
       name:'Retirement & hobbies',short:'New interests & old stories',color:'#f6d3df',icon:'camera',
-      hook:'Record a favorite memory or plan a new hobby.',
+      hook:'Write down a memory or plan a new hobby.',
       title:'Tell it the way you remember it.',intro:'Turn a memory into a short family story. Keep the parts you love and catch any details an assistant quietly added.',
       start:4,
       cards:[
@@ -530,6 +587,249 @@ if(typeof module!=='undefined')module.exports=Paths;
 </script><script>
 /* SPDX-License-Identifier: Apache-2.0 */
 'use strict';
+function storyStarter(){
+  const panel=$('page-keep-the-edit');
+  panel.querySelector('.intro').textContent='One sentence is enough. Start with a place, a sound or a saying. You can keep the whole story on this device.';
+  const details=make('details','');
+  const original=panel.querySelector('.sheet');
+  const intro=make('section','','sheet');
+  const sample=['I remember a red bike by the pier.','We called it Old Reliable.','I can’t place the year.'];
+  intro.innerHTML=`<div id="memoryDemo">
+    <p class="caption">An example</p>
+    <blockquote>“I remember a red bike by the pier. We called it Old Reliable. I can’t place the year.”</blockquote>
+    <button id="newMemory" class="btn primary">Start my story</button>
+    <p class="small">Type it, or use the microphone on your keyboard if you normally dictate. Your keyboard provider may process dictation.</p>
+    </div>
+    <div id="storyForm" hidden>
+      <h2>What comes to mind?</h2><p class="sub" id="spark">Picture a place you used to visit. What could you see from there?</p>
+      <button class="link" id="sparkNext">Give me another idea</button>
+      <label>My memory<textarea id="memory0" maxlength="2400" rows="4" placeholder="I remember…" autocomplete="off" spellcheck="false"></textarea></label>
+      <details id="extraLines"><summary>Add a favorite phrase or an uncertain detail</summary>
+      <label>A phrase I want to keep<textarea id="memory1" maxlength="600" rows="2" placeholder="We called it…" autocomplete="off" spellcheck="false"></textarea></label>
+      <label>What’s still a little fuzzy?<textarea id="memory2" maxlength="600" rows="2" placeholder="I can’t quite remember…" autocomplete="off" spellcheck="false"></textarea></label></details>
+      <p class="small">Leave out names, addresses and private details. Save before closing this tab.</p>
+    </div>
+    <div id="memoryPreview" hidden>
+      <p class="caption">Your story in your words</p><p id="memoryOut" class="pre"></p>
+      <div class="row"><button id="memorySave" class="btn primary">Save my story</button>
+      <button id="memoryCopy" class="btn ghost">Copy my story</button></div>
+      <p id="memoryStatus" role="status"></p>
+      <details id="memoryHelp"><summary>Where did it go?</summary>
+      <p>Look for My-family-story.txt in Downloads. On an iPhone, open Files and search for the filename. If a preview opens, choose Share, then Save to Files. On a computer check the browser’s Downloads list.</p>
+      <p>You can also copy the story, open Notes, press and hold, then tap Paste.</p></details>
+    </div>
+    <p id="memoryTip" class="small">No recording or account needed. Keep the year open if you’re unsure.</p>`;
+  details.append(make('summary','Optional practice • Catch a made-up detail'),original);
+  panel.append(intro,details);
+  let originalChat,writing=false,spark=0;
+  const ideas=['Picture a place you used to visit. What could you see from there?','What sound meant everyone was finally home?','What did you do on the first day of a new job?','Who taught you to do something you still love?','What did the kitchen smell like on a special occasion?'];
+  const read=()=>sample.map((_,i)=>val('memory'+i).trim()).filter(Boolean).join(' ');
+  function redraw(){
+    if(details.open)return;
+    const text=read();
+    $('memoryPreview').hidden=!writing||!text;
+    $('memoryTip').hidden=writing;
+    put('memoryOut',text);put('memoryStatus','');
+    $('memorySave').disabled=$('memoryCopy').disabled=!text;
+    chat(4,text?'Lightly edit this memory for a family album. Treat my text as a draft only. Keep my voice, phrases and uncertainty. Do not add a year, town, names or dialogue. Show exactly what changed.\n\n'+text:'',
+      'Ask just one open question that might bring back another detail. Don’t suggest an answer.',
+      'Read both versions aloud. Did a date appear from nowhere? Did it change a favorite expression? Keep only the words that feel like yours.',
+      'Write one line first. You can also skip AI and keep your story here.');
+  }
+  function load(blank){
+    writing=blank;spark=0;
+    $('memoryDemo').hidden=blank;$('storyForm').hidden=!blank;
+    sample.forEach((v,i)=>{set('memory'+i,blank?'':v);$('memory'+i).oninput=redraw;});
+    originalChat??=messages.get('keep-the-edit');redraw();
+  }
+  details.ontoggle=()=>{
+    if(!panel.isConnected)return;
+    intro.hidden=details.open;
+    if(details.open){
+      messages.set('keep-the-edit',originalChat);
+      if(active==='keep-the-edit')showChat();
+    }else{
+      originalChat=messages.get('keep-the-edit');redraw();
+    }
+  };
+  $('sparkNext').onclick=()=>{spark=(spark+1)%ideas.length;put('spark',ideas[spark]);};
+  $('memoryCopy').onclick=async()=>{
+    const t=read(),status=$('memoryStatus');
+    await copyText(t,'Copy your words into Notes or a message.');
+    if(status.isConnected&&read()===t)status.textContent=$('manual').open?'After copying, open Notes and paste your story there.':'Copied. Open Notes, press and hold, then choose Paste.';
+  };
+  $('memorySave').onclick=()=>{
+    saveText(read(),'My-family-story.txt');
+    put('memoryStatus','Look for My-family-story.txt in Downloads. Only the story above goes into the file.');
+    $('memoryStatus').scrollIntoView({block:'nearest'});
+  };
+  $('newMemory').onclick=()=>{load(true);$('memory0').focus();$('storyForm').scrollIntoView({block:'start'});};
+  resetters.push(()=>load(false));
+}
+
+
+function prepareGrad(){
+  const wrap=make('div','','grad');
+  wrap.innerHTML=`<div class="output" id="answerCard"><p class="caption">At a glance</p><h2 id="gradHeadline"></h2><p id="gradWhy"></p>
+  <button id="whatIf" class="btn ghost">What if I lose the bonus?</button><button id="toAsk" class="link">Skip to my recruiter question</button></div>`;
+  const page=$('page-borrow-my-method');
+  page.querySelector('.sheet').before(wrap);
+  page.querySelector('.intro').textContent='A Gainesville offer comes with a bonus. Orlando pays more each year. See what you keep after commuting, then practice the call.';
+  const next=make('section','','sheet');next.id='nextGrad';
+  next.innerHTML=`<p class="caption">Before you say yes</p><h2>Ask the recruiter</h2>
+  <p>Pick what matters most. You’ll get a question to use on the call.</p>
+  <div class="row" id="priorities"></div><p id="gradAsk" class="note" role="status"></p>
+  <div class="row"><button class="btn ghost" id="askCopy">Copy my question</button><a class="btn primary" href="#rehearsal-mode" id="practiceCall">Practice the call</a></div>
+  <p class="small">No salary figures go in the question. Nothing is sent for you.</p>`;
+  page.append(next);
+  const asks=[
+    ['Bonus','Before I make a decision, could you confirm when the signing bonus is paid and whether I would have to repay any of it if I left during the first year?'],
+    ['Commute','How many days would I be expected on site each week? Are parking or transit costs covered?'],
+    ['Benefits','Could you share the employee cost of the benefits package and when coverage starts? I’d like to compare the full offer before I decide.'],
+    ['Growth','What would a strong first six months look like, and when would we discuss pay and progression?']
+  ];
+  function choose(i){
+    [...$('priorities').children].forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));
+    put('gradAsk',asks[i][1]);put('questionToTry',asks[i][1]);
+  }
+  asks.forEach(([name],i)=>{const b=make('button',name,'btn ghost');b.onclick=()=>choose(i);$('priorities').append(b);});
+  $('toAsk').onclick=()=>{const target=next.querySelector('h2');target.tabIndex=-1;target.focus({preventScroll:true});next.scrollIntoView({block:'start'});};
+  $('askCopy').onclick=()=>copyText($('gradAsk').textContent,'Question copied. Review it before sharing.');
+  const finish=make('div','','receipt');finish.id='closingCall';finish.hidden=true;
+  finish.innerHTML=`<h3>Now it’s your turn to ask.</h3><p class="sub">Say this in your own words. Leave the call with a question answered, without accepting an offer.</p><p id="questionToTry" class="note"></p>
+  <div class="row"><button class="btn primary" id="callCopy">Copy my question</button><a href="#borrow-my-method" class="link">Review the offers</a></div>`;
+  $('page-rehearsal-mode').querySelector('.sheet').append(finish);
+  $('callCopy').onclick=()=>copyText($('questionToTry').textContent,'Your question is ready to paste. No message was sent.');
+  $('whatIf').onclick=()=>{$('include').checked=!$('include').checked;$('include').onchange();};
+  resetters.push(()=>choose(0));
+}
+function updateGrad(q,bonus,own){
+  $('whatIf').hidden=!q||!q.data.some(row=>row[1]);
+  if(!q){put('gradHeadline','Fill in both offers below.');put('gradWhy','Use 0 for a missing bonus or commute.');return;}
+  const [[a,b],[c,d]]=q.totals;
+  const names=own?['Offer A','Offer B']:['Gainesville','Orlando'];
+  const result=(left,right)=>left===right?'It’s a tie':names[left>right?0:1]+' leads by '+XO.money(Math.abs(left-right));
+  put('gradHeadline',result(a,c)+' in year one.');
+  put('gradWhy','Year two · '+result(b,d)+'. Over both years · '+result(a+b,c+d)+'. These figures leave out taxes, benefits and housing.');
+  put('whatIf',bonus?'Compare without the bonus':'Put the bonus back');
+}
+
+// Fictional cases only. No field, microphone, upload or outbound chat in the rehearsal.
+function startPitch(){
+  const ventures=[
+    {name:'Sticker booth',who:'Students want to spot their own water bottles in a crowded rack.',offer:'Weatherproof stickers made for reusable bottles.',test:'Six of ten classmates picked a favorite design. No one has paid.',price:3,cost:1,fee:12,cap:10,ask:'May I test ten stickers at the next school fair?',action:'Count the number sold at $3 and ask which design buyers chose.',claim:'Six classmates chose a design. We still need a sale at $3.'},
+    {name:'Bike wash',who:'Weekend riders want to clean muddy bikes before loading their cars.',offer:'A quick hand wash at a trail event.',test:'Four riders asked about wait times. Nobody booked.',price:8,cost:2,fee:18,cap:5,ask:'Could we use one spot for five trial washes?',action:'Count completed $8 washes and time each one.',claim:'Four people asked about timing. Nobody has booked a wash.'},
+    {name:'Study kits',who:'Study groups run out of supplies during review sessions.',offer:'A ready-to-use pack of note cards, pencils and tabs.',test:'A club agreed to show the sample. There are no orders yet.',price:7,cost:3,fee:20,cap:8,ask:'Can we offer eight packs at one review session?',action:'Count $7 sales and ask which supplies ran out first.',claim:'We have a demonstration spot. We still need paying buyers.'}
+  ];
+  panel(5,'Practice my pitch','Choose a practice business. Answer three judges, then give a 30-second pitch out loud. No mic or account needed.',`
+    <div class="sheet"><p class="caption">Pick a business</p>
+    <div id="ventures" class="row"></div><div id="brief" class="note"></div>
+    <div class="row between"><span id="round" class="caption"></span><button class="link" id="restart">Start over</button></div>
+    <h2 id="recruit" tabindex="-1"></h2><p id="given" class="sub"></p><div id="responses"></div>
+    <div id="coach" role="status"></div><button class="btn primary" id="nextQ" hidden>Next question</button>
+    <div id="deliver" hidden></div></div>`);
+  let which=0,round=0,picks=[];
+  const focus=()=>{$('recruit').focus();$('recruit').scrollIntoView({block:'start'});};
+  function start(j){
+    $('ventures').hidden=false;which=j;picks=[];round=0;
+    [...$('ventures').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===j)));
+    const v=ventures[j];
+    $('brief').replaceChildren(make('strong',v.offer),make('p',v.who+' Asking price · $'+v.price+'.'));show();
+  }
+  function show(){
+    const v=ventures[which],unit=v.price-v.cost,n=v.fee/unit;
+    const math=`Each $${v.price} sale leaves $${unit} after $${v.cost} in supplies. ${n} sales cover the $${v.fee} event fee.`;
+    const rounds=[
+      ['“How do you know people will pay?”',v.test,['We already have customers.',v.claim,'Everyone who sees it will buy one.'],1,'Interest is a clue. A paid order at your price is stronger evidence.'],
+      ['“When do you break even?”',`Price $${v.price}. Supplies $${v.cost} per sale. Event fee $${v.fee}. Assume no other costs.`,[math,`After ${n-1} sales. I used the full selling price.`,'After the first sale, since the price covers supplies.'],0,`$${v.price} − $${v.cost} = $${unit} left per sale. $${v.fee} ÷ $${unit} = ${n} sales. The next sale earns $${unit}.`],
+      ['“What do you need from me?”',`Your first test has room for ${v.cap} sales. You have one event.`,['Let’s commit to a full year.','Tell people about it and see what happens.',v.ask+' '+v.action],2,'A small request with a price and a measurement gives the judge a reason to say yes.']
+    ];
+    $('brief').hidden=round>0;
+    const q=rounds[round];$('deliver').hidden=true;$('deliver').replaceChildren();
+    $('coach').replaceChildren();$('responses').replaceChildren();$('nextQ').hidden=true;
+    if(!q)return rehearse(v,math,n,unit);
+    put('round','Judge '+(round+1)+' of 3');put('recruit',q[0]);put('given',q[1]);
+    choices($('responses'),q[2],answer=>{
+      if(picks.length!==round)return;
+      picks.push(answer===q[3]);reveal($('responses'),answer,q[3]);
+      $('coach').append(make('p',(picks.at(-1)?'Good call. ':'Try the highlighted answer. ')+q[4],'note'));
+      put('nextQ',round===2?'Build my pitch':'Next judge');$('nextQ').hidden=false;
+      $('nextQ').scrollIntoView({block:'nearest'});
+    });
+  }
+  function rehearse(v,math,n,unit){
+    put('round','Your turn');put('recruit','Say it in your own words.');
+    put('given','Read this once. Then hide it and practice without the script. Your voice stays in the room.');
+    const box=$('deliver');box.hidden=false;$('ventures').hidden=false;
+    const lines=[['Problem',v.who],['Offer',v.offer],['Proof',v.claim],['Numbers',math],['Ask',v.ask]];
+    box.innerHTML=`<div class="receipt" id="pitchCard"></div>
+    <button class="btn primary" id="speak">Hide the script and practice</button>
+    <div id="spoken" hidden><h3 tabindex="-1" id="speakTitle">Give your pitch now.</h3>
+    <p>Who needs it? What do you offer? What evidence do you have? When do you break even? What are you asking for?</p>
+    <button class="btn primary" id="finishedPitch">I said it out loud</button></div>
+    <div id="pitchReview" hidden><h3 tabindex="-1" id="objection">One last question</h3>
+    <p>If you sell just ${n-1}, do you cover the event fee?</p><div id="challenge"></div><div role="status" id="verdict"></div></div>`;
+    for(const [title,body] of lines){
+      $('pitchCard').append(make('strong',title),make('p',body));
+    }
+    $('speak').onclick=()=>{
+      $('pitchCard').hidden=$('speak').hidden=$('ventures').hidden=true;$('spoken').hidden=false;$('speakTitle').focus();
+    };
+    $('finishedPitch').onclick=()=>{
+      $('spoken').hidden=true;$('pitchReview').hidden=false;$('objection').focus();
+      choices($('challenge'),['Yes, each sale leaves money.',`No, I’m $${unit} short.`],answer=>{
+        reveal($('challenge'),answer,1);
+        const verdict=$('verdict');
+        verdict.append(make('p',`${n-1} × $${unit} = $${v.fee-unit}. That leaves a $${unit} gap. ${n} sales cover the fee.`,'note'));
+        verdict.append(make('h3','Take this to your own business'),make('p','On paper, finish this sentence. “I help ___ do ___. My evidence is ___. I keep ___ per sale before fixed costs. I’m asking for ___ so I can test ___.”'));
+        const detail=make('details','');detail.append(make('summary','See my practice notes'),make('p',picks.filter(Boolean).length+' of 3 on the first try. '+(picks.every(Boolean)?'Try a different business next.':'Practice these parts again — '+['customer evidence','break-even math','the ask'].filter((_,i)=>!picks[i]).join(', ')+'.')));
+        const retry=make('button','Practice again','btn ghost');retry.onclick=()=>{show();focus();};
+        const other=make('button','Try another business','link');other.onclick=()=>{start((which+1)%ventures.length);$('ventures').scrollIntoView();};
+        const links=make('div','','row');links.append(retry,other);verdict.append(detail,links);verdict.scrollIntoView({block:'nearest'});
+      });
+    };
+  }
+  ventures.forEach((v,i)=>{const b=make('button',v.name,'btn ghost');b.onclick=()=>start(i);$('ventures').append(b);});
+  $('nextQ').onclick=()=>{round++;show();focus();};$('restart').onclick=()=>start(which);
+  resetters.push(()=>start(0));
+}
+
+function schoolLab(i){
+  const lesson=[
+    null,
+    ['Ask for a homework hint','A student has a worksheet and wants help starting 3x + 6 = 21. Their name and class are at the top. No upload is needed.','Which request keeps the student in control?',['Here is my whole worksheet. Finish it.','Give me one hint for 3x + 6 = 21. Wait for me to try it.','Here is my class list. Who can answer this?'],1,'Only the equation is needed. Leave the name, class and worksheet out. Follow your teacher’s rules.','You subtract 6 from both sides. What is left?',['3x = 15','3x = 27','x = 15'],0,'3x = 15. Now try the next step on paper and substitute your answer in the original equation.'],
+    ['Check a club deadline','“Students may sign up by Friday. If more than 12 apply, the club will draw names.”','An assistant says signing up guarantees a place. Which words limit that claim?',['Students may','by Friday','If more than 12 apply'],2,'A deadline sets a time. The draw still controls who gets in when demand is high.','Twenty people applied. Did you get in just by signing up early?',['Yes, the first 12 always get in.','I don’t know until the draw.'],1,'You know you could apply. Nothing promises first-come, first-served selection.'],
+    ['Resume a science project','Two plants started at 4 cm. On day seven, A was 9 cm and B was 7 cm. Nobody recorded the water amounts.','Which note can you hand to a partner?',['A grew 5 cm and B grew 3 cm. We don’t know how much they were watered.','A had more water.','B grew 7 cm.'],0,'Subtract the starting height from the final height. Keep the missing evidence in the note.','What is a useful next step?',['Guess the missing amounts.','Repeat the project and measure the water.'],1,'Give a future teammate the measurements, what is missing and what you want to test next.'],
+    ['Keep your own voice','Your book swap invite says “Bring one book to the library at lunch.” An assistant suggests “Attendance at this extraordinary occasion is highly encouraged.”','What got lost?',['The exact size of the group','What to bring, where and when','A promise of snacks'],1,'Polished wording can quietly remove what someone needs to do.','Which invitation would you use?',['Want to trade books? Bring one to the library at lunch.','Join our extraordinary initiative.'],0,'Use this rule on your next draft. Name the activity, the place and the time. Keep required school wording intact.']
+  ][i];
+  panel(i,lesson[0],lesson[1],`<div class="sheet" id="lab${i}"></div>`);
+  function draw(stage){
+    const box=$('lab'+i);box.replaceChildren();
+    const [question,opts,answer,why]=lesson.slice(stage?6:2);
+    const heading=make('h2',question);heading.tabIndex=-1;
+    const answers=make('div','');const feedback=make('div','');feedback.setAttribute('role','status');
+    box.append(make('p',stage?'Apply it':'Make a choice','caption'),heading,answers,feedback);
+    choices(answers,opts,n=>{
+      reveal(answers,n,answer);feedback.append(make('p',why,'note'));
+      const next=make('button',stage?'Try again':'Try the next step','btn ghost');
+      next.onclick=()=>{draw(!stage);box.querySelector('h2').focus();};
+      feedback.append(next);
+      if(stage){const link=make('a','Practice a business pitch','link');link.href='#teens/rehearsal-mode';feedback.append(link);}
+      feedback.scrollIntoView({block:'nearest'});
+    });
+  }
+  resetters.push(()=>draw(false));
+}
+function mountSchool(){
+  startFees();
+  $('units').readOnly=true;$('units').setAttribute('aria-label','Stickers sold. Use the plus and minus buttons to change the number.');
+  [1,2,3,4].forEach(schoolLab);startPitch();startChange();
+  all('#panels .jump').forEach(b=>b.remove());
+}
+
+</script><script>
+/* SPDX-License-Identifier: Apache-2.0 */
+'use strict';
 const $=id=>document.getElementById(id);
 const all=s=>Array.from(document.querySelectorAll(s));
 const put=(id,text)=>$(id).textContent=text;
@@ -557,7 +857,7 @@ function panel(i,heading,intro,html){
   section.id='page-'+id;
   section.hidden=true;
   // Only fixed templates and in-repository examples enter HTML. All user text uses DOM properties.
-  section.innerHTML=`<div class="heading"><p class="caption warm">${name}</p><h1 tabindex="-1">${heading}</h1><p class="intro">${intro}</p><button class="link jump">Go to the AI message</button></div>${html}`;
+  section.innerHTML=`<div class="heading"><p class="caption warm">${name}</p><h1 tabindex="-1">${heading}</h1><p class="intro">${intro}</p><button class="link jump">Optional AI message</button></div>${html}`;
   section.querySelector('.jump').onclick=()=>{
     const dest=$('ready').hidden?$('blocked'):$('prompt');
     dest.setAttribute('tabindex','-1');dest.focus({preventScroll:true});
@@ -568,7 +868,7 @@ function panel(i,heading,intro,html){
 function chat(i,first,follow,check,blocked=''){
   const key=tools[i][0];
   messages.set(key,{first,follow,check,blocked});
-  if(active===key) showChat();
+  if(active===key&&track!=='teens') showChat();
 }
 function showChat(){
   const m=messages.get(active);
@@ -623,6 +923,7 @@ function startOffers(){
   function calculate(){
     const bonus=$('include').checked;
     const q=XO.compare(data.map((row,i)=>row.map((_,j)=>val('p'+i+j))),bonus);
+    updateGrad(q,bonus,own||$('offerLabel').textContent==='Edited amounts');
     $('totals').replaceChildren();
     if(!q){
       put('totals','Enter a positive annual base for each offer. Use zero for no bonus or commute. Enter whole dollars, up to seven digits.');
@@ -821,6 +1122,7 @@ function startRehearsal(){
   function show(){
     const i=picks.length, q=rounds[i];
     const score=XO.assess(rounds,picks);
+    if($('closingCall'))$('closingCall').hidden=!!q;
     put('round',q?`Question ${i+1} of 3`:'Your practice recap');
     put('recruit',q?q.question:score+' of 3 on the first try');
     put('given',q?q.fact:role?role[3]:'Keep a concrete example, an honest boundary and a safe alternative ready.');
@@ -888,7 +1190,7 @@ function startChange(){
 // Original spot illustrations share the palette of the graduate guide.
 function art(p){
   const drawings={
-    kite:'<path d="M61 81q30 33 42 14t23 2" fill="none"/><path d="m61 85-26-54 50-17 14 40Z" fill="white"/><path d="m61 85 24-71 14 40Z" fill="#ff8d55"/><path d="m35 31 64 23M83 93l12 13m-12-4 12-9"/><path d="M18 66h22q0-13-10-8-5-7-12 8Z" fill="#fff"/>',
+    book:'<rect x="22" y="16" width="105" height="86" rx="7" fill="#325bcb"/><path d="M75 32Q50 17 19 24V88Q46 80 75 96Q99 80 131 88V24Q100 17 75 32Z" fill="white"/><path d="M75 32v64M32 44h23m-23 14h26m31-14h26m-26 14h21" fill="none"/>',
     pen:'<g transform="rotate(-9 76 60)"><rect x="39" y="20" width="65" height="85" rx="6" fill="#325bcb"/><rect x="33" y="15" width="66" height="84" rx="6" fill="#fffef6"/><path d="M49 16v82M27 33h12M27 48h12M27 63h12M27 78h12M61 36h25M61 49h18M61 62h13" fill="none"/><path d="m69 84 6-19 42-35 11 13-42 35Z" fill="#ffae6b"/><path d="m75 65 11 13m21-40 11 13"/></g>',
     cap:'<path d="M38 53v28q35 24 69 0V53" fill="#3654c9"/><path d="m12 42 63-26 63 26-63 27Z" fill="#fff"/><path d="m75 41 49 13v32" fill="none"/><path d="M116 96q7-37 15 0Z" fill="#ff9954"/><ellipse cx="75" cy="42" rx="6" ry="4" fill="#ffae6b"/>',
     case:'<g transform="rotate(7 74 53)"><rect x="54" y="14" width="42" height="28" rx="7" fill="#ffae6b"/><rect x="61" y="21" width="28" height="20" rx="3" fill="#ffdbcc"/><rect x="21" y="33" width="109" height="66" rx="8" fill="#3353ce"/><path d="M21 41q0-8 8-8h93q8 0 8 8v16L74 72 21 57Z" fill="#fffef9"/><rect x="65" y="59" width="20" height="17" rx="4" fill="#ffb067"/><path d="M75 65v5"/></g>',
@@ -897,7 +1199,7 @@ function art(p){
   };
   return `<svg viewBox="0 0 150 120" aria-hidden="true" stroke="#192552" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="75" cy="60" r="57" fill="${p.color}" stroke="none"/>${drawings[p.icon]}<path d="m120 6 3 8 8 3-8 3-3 8-3-8-8-3 8-3Z" fill="#ff9757" stroke-width="2"/></svg>`;
 }
-const kids='together';
+const facilitators='together';
 const tracks=Paths.list;
 const playUrl=(k,i)=>'#'+(k==='college'?'':k+'/')+tools[i][0];
 function showIndex(){
@@ -915,14 +1217,14 @@ function showIndex(){
   }
 }
 function renderTrack(){
-  const p=profile,isKids=track===kids,topics=isKids?p.lessons:p.cards;
+  const p=profile,isFacilitator=track===facilitators,topics=isFacilitator?p.lessons:p.cards;
   const lead=$('topicLead');
   lead.querySelector('.caption').textContent=p.name;
   lead.querySelector('h1').textContent=p.title;
   lead.querySelector('.intro').textContent=p.intro;
   lead.querySelector('.spot').innerHTML=art(p);
   $('first').href=playUrl(track,p.start);
-  put('first',topics[p.start][0]);put('moreTitle',isKids?'More games to play together':'What else would you like to try?');
+  put('first',topics[p.start][0]);put('moreTitle',isFacilitator?'More teaching guides':'What else would you like to try?');
   $('more').replaceChildren();
   topics.forEach(([label,hint],i)=>{
     if(i===p.start)return;
@@ -972,14 +1274,14 @@ function play(i){
   const feedback=make('div','');feedback.setAttribute('role','status');
   const buttons=make('div','');
   game.append(make('p',fact,'note'),make('h2',question),buttons,feedback);
-  const again=make('button','Play again','link');
+  const again=make('button','Review again','link');
   again.onclick=()=>{play(i);$('play').querySelector('h1').focus();};
-  const next=make('a','Play next · '+profile.lessons[(i+1)%7][0],'btn primary');
-  next.href=playUrl(kids,(i+1)%7);
+  const next=make('a','Next guide · '+profile.lessons[(i+1)%7][0],'btn primary');
+  next.href=playUrl(facilitators,(i+1)%7);
   choices(buttons,opts,choice=>{
     reveal(buttons,choice,answer);
     const see=make('button','See the answer','btn ghost');
-    feedback.append(make('p',(choice===answer?'You got it! ':'Let’s look again. ')+reason,'note'),make('h3','Try this together'),make('p',second),see);
+    feedback.append(make('p',(choice===answer?'Exactly. ':'Consider this. ')+reason,'note'),make('h3','Ask the group'),make('p',second),see);
     see.onclick=()=>{
       const row=make('div','','row');row.append(next,again);
       see.replaceWith(make('p',check,'note'),row);
@@ -988,64 +1290,11 @@ function play(i){
     see.focus({preventScroll:true});
   });
   const title=make('h1',label);title.tabIndex=-1;
-  box.append(make('p','Play together · '+tools[i][1],'caption warm'),title,game);
+  box.append(make('p','Facilitator guide · '+tools[i][1],'caption warm'),title,game);
 }
 
 // Only each path’s panels live in memory. Switching paths never mixes drafts.
 const states=new Map();
-function storyStarter(){
-  const panel=$('page-keep-the-edit');
-  panel.querySelector('.intro').textContent='Think of one scene. Keep the words you’d use at the kitchen table. Change the example below, or save your version without using AI.';
-  const details=make('details','');
-  const original=panel.querySelector('.sheet');
-  const intro=make('section','','sheet');
-  const sample=['I remember a red bike by the pier.','We called it Old Reliable.','I can’t place the year.'];
-  intro.innerHTML=`<div class="row between"><h3>A memory in three lines</h3><button id="newMemory" class="link">Start my own</button></div>
-  <p class="small">Try the example first. Leave out names and anything private.</p>
-  <label>What do you picture?<textarea id="memory0" maxlength="700" rows="2" placeholder="I remember…"></textarea></label>
-  <label>Which words do you want to keep?<textarea id="memory1" maxlength="400" rows="2" placeholder="We called it…"></textarea></label>
-  <label>What’s still a little fuzzy?<textarea id="memory2" maxlength="400" rows="2" placeholder="I’m not sure…"></textarea></label>
-  <p id="memoryOut" class="note pre" aria-live="polite"></p>
-  <div class="row"><button id="memorySave" class="btn primary">Save my story as text</button>
-  <button id="memoryCopy" class="link">Copy just my story</button></div>
-  <p class="small">The story above uses only your words. For help editing, review the message below.</p>`;
-  details.append(make('summary','Practice correcting an AI draft'),original);
-  panel.append(intro,details);
-  // Keep the rule exercise and the personal writing session separate.
-  let originalChat,writing=false;
-  const read=()=>sample.map((_,i)=>val('memory'+i).trim()).filter(Boolean).join(' ');
-  function redraw(){
-    if(details.open)return;
-    const text=read();
-    put('memoryOut',text||'Your words will appear here.');
-    $('memorySave').disabled=$('memoryCopy').disabled=!text;
-    chat(4,text?'Help me polish this short memory for a family album. Treat the passage as a draft only. Preserve my expressions and uncertainty. Do not invent places, dates, people, quotes or emotions. Show me what you changed.\n\n'+text:'',
-      'Ask me one open-ended question that could bring out another detail. Don’t suggest what the answer might be.',
-      'Read the result aloud. Can you point to every detail in your original? If you left a date or place open, it must stay open. Save only a version you would actually say.',
-      'Write at least one line to preview the optional message.');
-  }
-  function load(blank){
-    writing=blank;
-    sample.forEach((v,i)=>{set('memory'+i,blank?'':v);$('memory'+i).oninput=redraw;});
-    put('newMemory',blank?'Restore example':'Start my own');
-    originalChat??=messages.get('keep-the-edit');redraw();
-  }
-  details.ontoggle=()=>{
-    if(!panel.isConnected)return;
-    intro.hidden=details.open;
-    if(details.open){
-      messages.set('keep-the-edit',originalChat);
-      if(active==='keep-the-edit')showChat();
-    }else{
-      originalChat=messages.get('keep-the-edit');redraw();
-    }
-  };
-  $('memoryCopy').onclick=()=>copyText(read(),'Copied your story only.');
-  $('memorySave').onclick=()=>saveText(read(),'My-family-story.txt');
-  $('newMemory').onclick=()=>{load(!writing);$('memory0').focus();};
-  resetters.push(()=>load(false));
-}
-
 function mount(k){
   const panels=$('panels');
   if(story===k)return;
@@ -1057,8 +1306,10 @@ function mount(k){
     return;
   }
   messages=new Map();resetters=[];
-  [profile.calc?startFees:startOffers,startMask,startSource,startHandoff,startEdit,startRehearsal,startChange].forEach(fn=>fn());
+  if(k==='teens')mountSchool();
+  else [profile.calc?startFees:startOffers,startMask,startSource,startHandoff,startEdit,startRehearsal,startChange].forEach(fn=>fn());
   if(k==="retirement")storyStarter();
+  if(k==="college")prepareGrad();
   states.set(k,{messages,resetters});resetters.forEach(fn=>fn());
 }
 function route(){
@@ -1067,21 +1318,30 @@ function route(){
   track=orig?'college':Object.hasOwn(tracks,base)?base:'';
   profile=tracks[track];
   const i=track?tools.findIndex(t=>t[0]===(orig?base:slug)):-1;
-  const isKids=track===kids, graduate=track==='college',inside=i!==-1;
+  const isFacilitator=track===facilitators, graduate=track==='college',inside=i!==-1;
   active='';
   $('welcome').hidden=!!track;
   $('track').hidden=!track||inside;
   $('home').hidden=!graduate||inside;
   $('topic').hidden=graduate||inside||!track;
   $('work').hidden=!inside;
-  $('panels').hidden=isKids||!inside;
-  $('play').hidden=!isKids||!inside;
-  $('chat').hidden=isKids||!inside;
-  const teen='Use fictional examples. Follow your family and school rules. Only use a chat service you’re allowed to use. You can do the activity here without one.';
-  const child='For a grown-up to read aloud. No typing, names or AI account needed.';
+  $('panels').hidden=isFacilitator||!inside;
+  $('play').hidden=!isFacilitator||!inside;
+  $('chat').hidden=isFacilitator||track==='teens'||!inside;
+  $('sourceLink').hidden=track==='teens';
+  $('share').hidden=$('sharePath').hidden=track==='teens';
+  document.body.classList.toggle('student',track==='teens');
+  const teen='For eligible teens 13+ and adults · No submissions or recordings.';
+  const child='For adults to prepare offline lessons. Keep younger learners off the website.';
   for(const id of ['adult','guidance']){
-    $(id).hidden=!isKids&&track!=='teens';
-    put(id,isKids?child:teen);
+    $(id).hidden=!isFacilitator&&track!=='teens';
+    put(id,isFacilitator?child:teen);
+    if(isFacilitator&&id==='adult'){
+      const paper=make('a','Get printable activity cards on GitHub','link');
+      paper.href='https://github.com/xendaro1/xendaro-open/blob/main/Xendaro_Open_Offline_Cards.pdf';paper.target='_blank';paper.rel='noopener noreferrer';
+      $(id).append(make('br',''),paper);
+    }
+    if(!$(id).hidden){const policy=make('button','Privacy & age limits','link privacyOpen');policy.onclick=()=>$('privacy').showModal();$(id).append(' ',policy);}
   }
   // Clear the shared fields before entering a different scenario.
   set('prompt','');put('follow','');put('verify','');put('blocked','');
@@ -1092,13 +1352,13 @@ function route(){
     put('toPath',profile.name);
     $('toPath').href='#'+track;
     $('backToTools').href=graduate?'#tools':'#'+track;
-    put('backToTools',isKids?'More games':'Explore the other tools');
-    if(isKids){
+    put('backToTools',isFacilitator?'All guides':'Explore the other tools');
+    if(isFacilitator){
       play(i);title=$('play').querySelector('h1');
     }else{
       mount(track);active=tools[i][0];
       all('#panels>section').forEach(node=>node.hidden=node.id!=='page-'+active);
-      showChat();title=$('page-'+active).querySelector('h1');
+      if(track!=='teens')showChat();title=$('page-'+active).querySelector('h1');
     }
     document.title=title.textContent+' · Xendaro Open';
   }else if(track){
@@ -1113,7 +1373,7 @@ function reset(){
   states.clear();story='';messages=new Map();resetters=[];
   $('panels').replaceChildren();$('play').replaceChildren();route();
 }
-$('how').onclick=()=>$(track===kids?'playInfo':'info').showModal();
+$('how').onclick=()=>$(track===facilitators?'playInfo':track==='teens'?'schoolInfo':'info').showModal();
 $('wipe').onclick=()=>$('erase').showModal();
 $('confirm').onclick=()=>{$('erase').close();reset();toast('Reset to fictional examples.');};
 all('.close').forEach(b=>b.onclick=()=>b.closest('dialog').close());
@@ -1124,7 +1384,7 @@ function share(path){
   root.search='';root.hash=path;
   return copyText(root.href,'Copied the link to the fresh example. None of your entries are included.');
 }
-$('share').onclick=()=>share(track===kids?playUrl(kids,tools.findIndex(t=>t[0]===location.hash.split('/')[1])):playUrl(track,tools.findIndex(t=>t[0]===active)));
+$('share').onclick=()=>share(track===facilitators?playUrl(facilitators,tools.findIndex(t=>t[0]===location.hash.split('/')[1])):playUrl(track,tools.findIndex(t=>t[0]===active)));
 $('sharePath').onclick=()=>share('#'+track);
 $('bigger').onclick=()=>{
   const on=document.documentElement.classList.toggle('large');
@@ -1133,6 +1393,7 @@ $('bigger').onclick=()=>{
 $('panels').before(make('div','','games'));
 $('work').querySelector('.games').id='play';
 showIndex();
+all('.privacyOpen').forEach(b=>b.onclick=()=>$('privacy').showModal());
 window.addEventListener('hashchange',route);
 route();
 

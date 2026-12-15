@@ -3,7 +3,7 @@ from pathlib import Path
 from sys import argv
 root=Path(__file__).resolve().parent
 page=(root/'index.html').read_text(encoding='utf-8')
-for filename,tag in [('style.css','style'),('core.js','script'),('paths.js','script'),('app.js','script')]:
+for filename,tag in [('style.css','style'),('core.js','script'),('paths.js','script'),('coaching.js','script'),('app.js','script')]:
     src=(root/filename).read_text(encoding='utf-8')
     marker=f'<link rel="stylesheet" href="{filename}">' if tag=='style' else f'<script src="{filename}"></script>'
     assert page.count(marker)==1

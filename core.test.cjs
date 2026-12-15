@@ -53,7 +53,7 @@ test('six paths with seven activities and a featured activity each',()=>{
    assert.equal(new Set((p.lessons||p.cards).map(a=>a[0])).size,7);
  }
 });
-test('every read-aloud game includes an answer and a second question',()=>{
+test('every educator guide includes an answer and a second question',()=>{
  for(const [title,hook,story,q,answers,correct,why,next,tip] of list.together.lessons){
    assert.ok(title&&hook&&story&&q&&why&&next&&tip);
    assert.ok(answers[correct]);
@@ -69,7 +69,7 @@ test('fees cross over at the independently calculated quantities',()=>{
  }
 });
 test('new chat exercises have evidence, usable drafts and coaching',()=>{
- for(const d of Object.values(list).filter(t=>t.cards)){
+ for(const d of Object.values(list).filter(t=>t.mask)){
    assert.ok(d.mask[1].includes(d.mask[2]));
    assert.ok(xo.suggestions(d.mask[1]).length);
    assert.equal(xo.excerpts(d.source[2],d.source[1]).length,1);
@@ -82,4 +82,16 @@ test('new chat exercises have evidence, usable drafts and coaching',()=>{
    assert.ok(d.pairs.some(q=>q.first===q.second)&&d.pairs.some(q=>q.first!==q.second));
    for(const q of d.pairs)assert.ok(q.choices[q.first]&&q.choices[q.second]&&q.why);
  }
+});
+
+const fs=require('node:fs'),path=require('node:path');
+test('app source does not initiate network requests, browser tracking or media capture',()=>{
+ for(const f of ['app.js','coaching.js','core.js','paths.js']){
+  const js=fs.readFileSync(path.join(__dirname,f),'utf8');
+  assert.doesNotMatch(js,/\b(fetch|XMLHttpRequest|sendBeacon|WebSocket|EventSource|localStorage|sessionStorage|indexedDB|getUserMedia|MediaRecorder|geolocation|document\.cookie)\b/);
+ }
+ const html=fs.readFileSync(path.join(__dirname,'index.html'),'utf8');
+ assert.match(html,/default-src 'none'/);
+ assert.doesNotMatch(html,/<form\b|<iframe\b|<(script|img)[^>]+src="https?:/i);
+ assert.match(html,/founder@xendaro\.com/);
 });

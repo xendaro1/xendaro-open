@@ -8,7 +8,7 @@ slugs=['borrow-my-method','before-you-paste','show-me-where','pick-up-here','kee
 with sync_playwright() as pw:
     b=pw.chromium.launch(executable_path=os.getenv('CHROMIUM') or None,args=['--disable-gpu'])
     p=b.new_page()
-    p.set_default_timeout(2400)
+    p.set_default_timeout(5000)
     issues=[]
     p.on('pageerror',lambda e:issues.append(str(e)))
     p.on('request',lambda r:issues.append(r.url) if r.url.startswith('http') else None)
@@ -37,7 +37,7 @@ with sync_playwright() as pw:
     p.set_viewport_size({'width':390,'height':840})
     route('home')
     p.click('#how');assert p.is_visible('#info');p.click('#info .close')
-    p.click('a[href="#borrow-my-method"]')
+    p.click('#home a[href="#borrow-my-method"]')
     assert 'A by $1,160' in p.inner_text('#totals')
     p.uncheck('#include')
     assert '3,000' not in copy('[data-copy=prompt]')
@@ -99,7 +99,7 @@ with sync_playwright() as pw:
     p.click('#manual .close')
     assert not issues,issues
     print('All seven flows, selective copies, downloads, reset and copy fallback passed. No network requests.')
-    # Exercise all six paths, including the seven grown-up-led games.
+    # Exercise all six paths, including the seven adult facilitation guides.
     p.reload()
     p.wait_for_selector('#welcome',state='attached')
     def visit(key):
@@ -133,6 +133,10 @@ with sync_playwright() as pw:
                 assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'),(k,i,width,large)
                 if k=='together':
                     assert p.is_visible('#play') and p.is_hidden('#chat') and not p.locator('main input:visible, main textarea:visible, main a[href^=http]:visible').count()
+                elif k=='teens':
+                    assert p.is_visible('#page-'+slugs[i]) and p.is_hidden('#chat')
+                    assert not p.locator('input:not([readonly]):visible, textarea:visible, a[href^=http]:visible, form:visible').count()
+                    assert not p.input_value('#prompt')
                 else:
                     assert p.is_visible('#page-'+slugs[i]) and p.is_visible('#chat')
                     if i not in [1,3]:assert p.input_value('#prompt') and p.text_content('#verify') and p.text_content('#follow')
@@ -141,6 +145,22 @@ with sync_playwright() as pw:
     p.click('#bigger')
     for k in keys:
         visit(k)
+        if k=='teens':
+            visit(link(k,0))
+            p.click('#plus');assert p.input_value('#units')=='9'
+            p.click('#swap');assert p.input_value('#units')=='16'
+            for i in range(1,5):
+                visit(link(k,i))
+                for _ in [0,1]:
+                    p.locator('#lab'+str(i)+' .choice').first.click()
+                    assert p.locator('#lab'+str(i)+' .right').count()==1
+                    p.click('#lab'+str(i)+' .btn')
+            visit(link(k,6))
+            for _ in range(6):
+                p.locator('#answers button').first.click()
+                p.click('#change')
+            assert p.input_value('#case')=='0'
+            continue
         assert copy('#sharePath').endswith('/#'+k)
         if k=='college':continue
         if k=='together':
@@ -172,12 +192,12 @@ with sync_playwright() as pw:
         visit(link(k,4))
         if k=='retirement':
             p.click('#newMemory');assert p.is_hidden('#ready')
-            p.fill('#memory0','A red bicycle');p.fill('#memory1','The Red Rocket')
+            p.fill('#memory0','A red bicycle');p.click('#extraLines summary');p.fill('#memory1','The Red Rocket')
             assert copy('#memoryCopy')=='A red bicycle The Red Rocket'
             assert 'Red Rocket' in copy('[data-copy=prompt]')
             with p.expect_download() as story_file:p.click('#memorySave')
             assert story_file.value.path().read_text()=='A red bicycle The Red Rocket'
-            p.click('#page-keep-the-edit summary')
+            p.click('#page-keep-the-edit > details > summary')
             p.wait_for_selector('#memory0',state='hidden')
             assert 'Red Rocket' not in copy('[data-copy=prompt]')
         assert p.input_value('#before') not in copy('#copyRule')
@@ -194,16 +214,78 @@ with sync_playwright() as pw:
                 p.locator('#answers button').first.click()
                 p.click('#change')
         assert p.input_value('#case')=='0'
-    for k in ['teens','family','career','retirement']:
+    for k in ['family','career','retirement']:
         visit(link(k,1))
         assert p.input_value('#raw')==k+' draft only'
         assert copy('#share')=='https://xendaro-open.dmcvay.chatgpt.site/#'+link(k,1)
     p.click('#wipe');p.click('#confirm')
-    for k in ['teens','family','career','retirement']:
+    for k in ['family','career','retirement']:
         visit(link(k,1));assert 'draft only' not in p.input_value('#raw')
     visit('start');p.locator('#paths a[href="#family"]').click()
     p.click('#first');p.wait_for_selector('#ok0')
     p.click('#toPath');p.click('#track a[href="#start"]');p.wait_for_selector('#welcome')
     assert not issues,issues
-    print('Games, coaching, copy isolation, navigation, comparisons and cross-path reset passed.')
+    print('Guides, coaching, copy isolation, navigation, comparisons and cross-path reset passed.')
+    # Real entry links with independent tabs for three fresh visitors.
+    for persona in ['retirement/keep-the-edit','borrow-my-method','teens/rehearsal-mode']:
+        p=b.new_page(viewport={'width':390,'height':844})
+        p.set_default_timeout(5000)
+        p.on('pageerror',lambda e:issues.append(str(e)))
+        p.on('request',lambda r:issues.append(r.url) if r.url.startswith('http') else None)
+        p.add_init_script("""Object.defineProperty(navigator,'clipboard',{value:{writeText:async s=>{window.copied=s}}})""")
+        p.goto(app.as_uri()+'#'+persona)
+        assert not issues,issues
+        p.locator('.privacyOpen:visible').first.click();p.wait_for_selector('#privacy')
+        assert 'founder@xendaro.com' in p.inner_text('#privacy')
+        p.click('#privacy .close')
+        if persona.startswith('retirement'):
+            p.click('#bigger');shot('story-start.png')
+            p.click('#newMemory');p.click('#sparkNext');p.fill('#memory0','My first bike was red.')
+            p.click('#extraLines summary');p.fill('#memory1','We called it Rusty.');p.fill('#memory2','The year is unclear.')
+            with p.expect_download() as dl:p.click('#memorySave')
+            assert dl.value.path().read_text()=='My first bike was red. We called it Rusty. The year is unclear.'
+            assert 'Downloads' in p.inner_text('#memoryStatus')
+            p.click('#memoryHelp summary');assert 'Files' in p.inner_text('#memoryHelp')
+            assert 'Rusty' in copy('#memoryCopy')
+            assert 'Rusty' not in copy('#share')
+            assert 'Rusty' in copy('[data-copy=prompt]')
+            p.click('#wipe');p.click('#confirm');assert 'Rusty' not in p.input_value('#prompt')+p.inner_text('body')
+        elif persona.startswith('borrow'):
+            assert 'Gainesville leads by $1,160' in p.inner_text('#gradHeadline')
+            assert 'Orlando leads by $680' in p.inner_text('#gradWhy')
+            shot('offer-start.png')
+            p.click('#whatIf');assert not p.is_checked('#include')
+            assert 'Orlando leads by $1,840' in p.inner_text('#gradHeadline')
+            assert 'Orlando leads by $3,680' in p.inner_text('#gradWhy')
+            p.click('#toAsk')
+            p.get_by_role('button',name='Benefits',exact=True).click();ask=copy('#askCopy')
+            assert 'benefits' in ask and '$' not in ask
+            p.click('#practiceCall');p.wait_for_selector('#recruit')
+            for i in [1,0,2]:
+                p.locator('#responses button').nth(i).click()
+                p.click('#nextQ')
+            assert p.is_visible('#closingCall') and copy('#callCopy')==ask
+            p.click('#closingCall a');p.wait_for_selector('#whatIf')
+            assert not p.is_checked('#include') and p.inner_text('#gradAsk')==ask
+        else:
+            p.click('#how');p.wait_for_selector('#schoolInfo');p.click('#schoolInfo .close')
+            shot('student-start.png')
+            for j,fee in enumerate([12,18,20]):
+                p.locator('#ventures button').nth(j).click()
+                for i in [1,0,2]:
+                    p.locator('#responses button').nth(i if j!=1 else 1).click()
+                    p.click('#nextQ')
+                assert '$'+str(fee) in p.inner_text('#pitchCard')
+                if j==0:shot('student-script.png')
+                p.click('#speak');assert p.is_hidden('#pitchCard') and p.is_hidden('#brief') and p.is_hidden('#ventures')
+                p.click('#finishedPitch');p.locator('#challenge button').nth(1).click()
+                assert 'Take this to your own business' in p.inner_text('#verdict')
+                p.get_by_role('button',name='Practice again',exact=True).click()
+                assert p.is_visible('#pitchCard')
+            p.click('#wipe');p.click('#confirm');assert p.is_visible('#responses')
+        assert p.evaluate("localStorage.length===0 && sessionStorage.length===0")
+        assert not issues,issues
+        print('Fresh visitor flow passed',persona)
+        p.close()
     b.close()
+

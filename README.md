@@ -2,20 +2,26 @@
 
 **[Open the free activities](https://xendaro-open.dmcvay.chatgpt.site/)** · [Browse all 42 examples](ACTIVITIES.md) · [Get the offline edition](Xendaro_Open.html)
 
-Learn to ask a better question, spot a guess and decide what to share. Pick any situation that feels useful. No age, profile or account with Xendaro required.
+Learn to ask a better question, spot a guess and decide what to share. Pick any situation that feels useful. The site is for adults and eligible teens who are at least 13 and meet the local digital-consent age. No Xendaro account required.
 
 | Start anywhere | Try this first | What to watch for |
 | --- | --- | --- |
-| [Kids & grown-ups](https://xendaro-open.dmcvay.chatgpt.site/#together) | [Catch the robot’s mistake](https://xendaro-open.dmcvay.chatgpt.site/#together/show-me-where) | Did the story say who made the prints? |
-| [Teens & school](https://xendaro-open.dmcvay.chatgpt.site/#teens) | [Pitch a sticker booth](https://xendaro-open.dmcvay.chatgpt.site/#teens/rehearsal-mode) | Did a classmate pick a design or actually pay? |
+| [Parents & educators](https://xendaro-open.dmcvay.chatgpt.site/#together) | [Lead an evidence discussion](https://xendaro-open.dmcvay.chatgpt.site/#together/show-me-where) | Did the posters really cause attendance to rise? |
+| [Students & first ventures](https://xendaro-open.dmcvay.chatgpt.site/#teens) | [Practice a 30-second business pitch](https://xendaro-open.dmcvay.chatgpt.site/#teens/rehearsal-mode) | Did a classmate pick a design or actually pay? |
 | [College & graduation](https://xendaro-open.dmcvay.chatgpt.site/#college) | [Compare two offers](https://xendaro-open.dmcvay.chatgpt.site/#borrow-my-method) | Does the winner change in year two? |
 | [Work & career changes](https://xendaro-open.dmcvay.chatgpt.site/#career) | [Talk through a Friday deadline](https://xendaro-open.dmcvay.chatgpt.site/#career/rehearsal-mode) | What can you actually promise? |
 | [Home & caregiving](https://xendaro-open.dmcvay.chatgpt.site/#family) | [Coordinate a ride](https://xendaro-open.dmcvay.chatgpt.site/#family/pick-up-here) | Who agreed to the return trip? |
 | [Retirement & hobbies](https://xendaro-open.dmcvay.chatgpt.site/#retirement) | [Write a family memory](https://xendaro-open.dmcvay.chatgpt.site/#retirement/keep-the-edit) | Did an assistant quietly fill in a missing year? |
 
-Every path explores the same seven skills. Try an example and check your answer on the page. Where you see a chat message, you can review it and paste it into a text assistant. Nothing goes to a model automatically. **Larger text** changes the reading size. **Share this example** copies the link to a clean example, leaving your entries out.
+Every path explores the same seven skills. Try an example and check your answer on the page. Where you see a chat message, you can review it and paste it into a text assistant. Nothing goes to a model automatically. **Larger text** changes the reading size. **Copy example link**, where available, copies the link to a clean example, leaving your entries out.
 
-Kids play with a grown-up. Their seven activities use read-aloud questions, with no text entry or external chat step. Teens can practice locally too. Follow family and school rules and use only services you’re allowed to use.
+**Parents and teachers** can [print eight offline activities](Xendaro_Open_Offline_Cards.pdf) for younger learners. Use the cards off-screen. Eligible teens can practice three fictional businesses on the site, with no chat, microphone, typed responses or submission. [Privacy and classroom use](PRIVACY.md)
+
+**Three direct starts**
+
+- [Write a memory](https://xendaro-open.dmcvay.chatgpt.site/#retirement/keep-the-edit) and save the exact words as a text file.
+- [Compare two job offers](https://xendaro-open.dmcvay.chatgpt.site/#borrow-my-method), choose a question and practice a recruiter conversation.
+- [Defend a business pitch](https://xendaro-open.dmcvay.chatgpt.site/#teens/rehearsal-mode) from a first customer to a break-even challenge. This is independent practice and has no competition affiliation.
 
 ## Try a graduate example in 60 seconds
 
@@ -64,7 +70,7 @@ Try a comparison, a privacy check, a passage review, a handoff, a writing rule, 
 
 ## Where the information goes
 
-The tools use local JavaScript. No AI calls, account connections, tracking scripts or app database. Clear entries resets the page, including the undo list. Copied text, browser history, extensions, synced clipboards, downloaded files and other services are outside that control. Share a fresh example rather than a screenshot of personal information. Check what is visible before sharing.
+The tools use local JavaScript. Our exercise code makes no AI calls and adds no tracking script, account connection or app database. Hosting providers may still process visitor data. See [privacy and classroom use](PRIVACY.md). Clear entries resets the page, including the undo list. Copied text, browser history, extensions, synced clipboards, downloaded files and other services are outside that control. Share a fresh example rather than a screenshot of personal information. Check what is visible before sharing.
 
 Masking can miss names, numbers and clues. Use fictional excerpts. A match in a source does not establish that the whole statement is accurate. Treat job figures as a simplified exercise. Never let an example commit you to anything. When practicing, use a chat without connected tools. The instructions in a prompt cannot enforce account permissions.
 
