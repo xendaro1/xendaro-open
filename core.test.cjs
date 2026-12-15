@@ -43,3 +43,43 @@ test('seven cases, answer keys and at least one invariant',()=>{
  for(const p of xo.pairs)assert.ok(p.choices[p.first]&&p.choices[p.second]&&p.change&&p.why);
  assert.ok(xo.pairs.some(p=>p.first===p.second));
 });
+const {list,fees}=require('./paths.js');
+test('six paths with seven activities and a featured activity each',()=>{
+ assert.equal(Object.keys(list).length,6);
+ for(const [name,p] of Object.entries(list)){
+   assert.ok(p.start>=0&&p.start<7);
+   if(name==='college')continue;
+   assert.equal((p.lessons||p.cards).length,7);
+   assert.equal(new Set((p.lessons||p.cards).map(a=>a[0])).size,7);
+ }
+});
+test('every read-aloud game includes an answer and a second question',()=>{
+ for(const [title,hook,story,q,answers,correct,why,next,tip] of list.together.lessons){
+   assert.ok(title&&hook&&story&&q&&why&&next&&tip);
+   assert.ok(answers[correct]);
+ }
+});
+test('fees cross over at the independently calculated quantities',()=>{
+ for(const [key,tie,cost] of [['teens',12,12],['family',4,144],['career',20,100],['retirement',6,144]]){
+   const p=list[key].calc;
+   assert.deepEqual(fees(p,tie),{a:cost,b:cost,lead:'Equal cost'});
+   const low=fees(p,tie-1),high=fees(p,tie+1);
+   assert.ok(low.a>low.b&&high.a<high.b);
+   assert.ok(Math.min(p.n,p.alt)<tie&&Math.max(p.n,p.alt)>tie);
+ }
+});
+test('new chat exercises have evidence, usable drafts and coaching',()=>{
+ for(const d of Object.values(list).filter(t=>t.cards)){
+   assert.ok(d.mask[1].includes(d.mask[2]));
+   assert.ok(xo.suggestions(d.mask[1]).length);
+   assert.equal(xo.excerpts(d.source[2],d.source[1]).length,1);
+   assert.ok([1,2,3,4].includes(d.source[4]));
+   assert.ok(xo.rule(...d.edit.slice(2,5)));
+   assert.equal(d.notes.length,5);
+   assert.equal(d.rounds.length,3);
+   for(const r of d.rounds)assert.ok(r.options[r.best]&&r.why);
+   assert.equal(d.pairs.length,3);
+   assert.ok(d.pairs.some(q=>q.first===q.second)&&d.pairs.some(q=>q.first!==q.second));
+   for(const q of d.pairs)assert.ok(q.choices[q.first]&&q.choices[q.second]&&q.why);
+ }
+});

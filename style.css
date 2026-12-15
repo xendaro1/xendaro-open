@@ -102,3 +102,61 @@ table{font-size:.93rem}#work h1{font-size:2.43rem}.row .btn{padding:11px 12px}.s
 
 .jump{min-height:36px;margin-top:6px;text-decoration:underline;text-underline-offset:4px}
 @media(max-width:680px){.card label{grid-template-columns:1fr 39%}.card input{padding:10px 7px}}
+
+/* A first visit starts with a situation, never an age form. */
+.large{font-size:122%}
+.welcomeIntro{padding:clamp(34px,4.7vw,66px) 0 36px;text-align:center}
+.welcomeIntro h1{margin:0 0 17px;line-height:1.08}
+.welcomeIntro .intro{margin:auto;max-width:575px}
+#paths,#more{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.path{border:1px solid var(--border);border-radius:20px;background:white;display:flex;align-items:center;flex-direction:column;text-align:center;gap:16px;padding:22px 19px 24px;box-shadow:0 3px 0 #e4e9f680;transition:transform .16s}
+.path svg{width:126px;flex-shrink:0}
+.path h2{font-family:inherit;font-weight:680;font-size:1.33rem;line-height:1.22;letter-spacing:-.035em}
+.path p{margin:7px auto 0;color:var(--sub);max-width:29ch;line-height:1.4}
+.path:hover{transform:translateY(-3px);border-color:var(--blue);text-decoration:none}
+.path:hover h2{color:var(--blue)}
+#quick{display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:5px 25px;padding:24px 0 0;font-size:1rem}
+#quick a,footer a{color:var(--blue);text-decoration:underline;text-underline-offset:4px;padding:8px 0}
+#topicLead{display:grid;grid-template-columns:1.8fr 1fr;align-items:center;gap:28px;padding:22px 0 42px;border-bottom:1px solid var(--border)}
+#topicLead h1{font-size:clamp(2.7rem,5.25vw,4.45rem)}
+#topicLead .intro{max-width:570px}
+#first{margin-top:20px}#moreTitle{margin:30px 0 20px}
+.spot svg{display:block;width:100%;max-width:320px;margin:auto}
+#track .hero{padding-top:5px}
+#play .btn{margin-top:16px}#play h2{font-size:1.85rem;margin:22px 0}
+#play .note{font-size:1.17rem;margin-top:0}#play .choice{font-size:1.12rem}
+#play #responses,.games .choice:last-child{margin-bottom:18px}
+#play .sheet .note:not(:first-child){margin-top:16px}
+#units{width:5em;margin:0;text-align:center}
+.units{margin:10px 0}.units .btn{font-size:1.28rem;padding:8px 15px}
+#bigger[aria-pressed=true]{text-decoration:underline;text-underline-offset:4px}
+#home .art{max-height:335px}
+.sheet,.card,.output,.chat,.note,.tile,.path,.crumbs,h1,h2,.btn,.intro,.nav,.choice,.small,footer{overflow-wrap:anywhere}
+.card table,table{table-layout:fixed}table th:first-child{width:23%}
+#work .sheet>label:first-child{margin-top:0}
+.large .page{max-width:1250px}
+.large .actions{display:flex}
+.large .actions a{flex:1}
+@media(max-width:960px){#paths,#more{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){
+  .welcomeIntro{text-align:left;padding:26px 0 21px}.welcomeIntro h1{font-size:clamp(2rem,8.9vw,3.2rem);margin-bottom:11px}
+  .welcomeIntro .intro{margin:0;line-height:1.42}
+  #paths,#more{grid-template-columns:1fr;gap:10px}
+  .path{flex-direction:row;text-align:left;gap:13px;padding:14px 13px;border-radius:15px}
+  .path h2{font-size:1.13rem}.path svg{width:clamp(58px,18vw,80px)}
+  .path p{font-size:1rem;margin:4px 0 0;max-width:none;line-height:1.34}
+  #quick{align-items:flex-start;flex-direction:column;gap:1px}
+  #topicLead{display:flex;flex-direction:column-reverse;align-items:start;gap:14px;padding:5px 0 23px}
+  .spot{align-self:center;width:120px}#topicLead h1{font-size:2.49rem}
+  #first{width:100%}#moreTitle{margin:22px 0 15px}
+  #track .crumbs{margin-bottom:6px}.nav{gap:14px}.nav .link{font-size:.89rem}
+  header{flex-wrap:wrap}.large .nav{width:100%;justify-content:space-between;gap:4px}
+  .large header{gap:0}.large .card label{display:block}.large .card input{margin-top:5px}
+  .large .actions .btn{flex:auto;width:100%}
+  .large .crumbs{flex-wrap:wrap;gap:1px}
+  .large .path{gap:10px}.large .path svg{width:48px}.large .path p{line-height:1.4}
+  .large .sheet{padding:13px}.large .inputs,.large .columns{grid-template-columns:1fr}
+  #work h1{font-size:2.15rem}.output{overflow-wrap:anywhere}table{font-size:.91rem}
+}
+@media(max-width:375px){.nav{width:100%;justify-content:space-between}header{gap:0}.path{gap:10px;padding:14px 10px}.path svg{width:54px}.path h2{font-size:1.1rem}.large .path svg{display:none}.large .output{padding:10px}.large .card{padding:12px}.large table{font-size:.83rem}}
+

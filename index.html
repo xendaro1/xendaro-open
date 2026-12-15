@@ -3,23 +3,34 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Compare two job offers, rehearse a recruiter call and turn a rough draft into your own words. Seven free tools to use with ChatGPT or Claude.">
+<meta name="description" content="Learn to use AI through everyday decisions at school, work and home. Practice with examples, check the answers and bring what you choose to ChatGPT or Claude.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
-<title>Xendaro Open · Life after college</title>
+<title>Xendaro Open · AI for everyday life</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div class="page">
 <header>
-<a href="#home" class="brand" aria-label="Xendaro Open home">
+<a href="#start" class="brand" aria-label="Xendaro Open home">
 <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#192552"/><path d="m7 7 7 9-7 9h6l6-9-6-9Z" fill="#ffa273"/><path d="m25 7-7 9 7 9h-5l-7-9 7-9Z" fill="#fff"/></svg>
 Xendaro <span>Open</span></a>
-<div class="nav"><a href="#tools">All tools</a><button class="link" id="how">How it works</button></div>
+<div class="nav"><button class="link" aria-pressed="false" id="bigger">Larger text</button><button class="link" id="how">How it works</button></div>
 </header>
 <main>
-<noscript>Open the guides folder in the source package for seven plain-text exercises. The interactive tools need JavaScript.</noscript>
-<div id="home">
+<noscript>Interactive practice needs JavaScript. Read the <a href="https://github.com/xendaro1/xendaro-open">plain-text guides on GitHub</a> instead.</noscript>
+<section id="welcome">
+  <div class="welcomeIntro">
+    <h1 tabindex="-1">AI for <em>everyday life.</em></h1>
+    <p class="intro">Pick something you’d like to do. Practice here for free, then try it with ChatGPT or Claude if you like.</p>
+  </div>
+  <nav id="paths" aria-label="Choose a starting point"></nav>
+  <div id="quick"><strong>Just want to try one?</strong> <a href="#retirement/show-me-where">Check a travel ad</a><a href="#career/rehearsal-mode">Push back on a deadline</a><a href="#one-change">Try a quick challenge</a></div>
+</section>
+<div id="track" hidden>
+<div class="crumbs"><a href="#start">All paths</a><button class="link" id="sharePath">Share this path</button></div>
+<p id="adult" class="note" hidden></p>
+<div id="home" hidden>
 <section class="hero">
 <div class="lead">
 <p class="caption warm">Life after college</p>
@@ -58,9 +69,12 @@ Xendaro <span>Open</span></a>
 <div class="titlebar"><h2 id="tools" tabindex="-1">What else is on your mind?</h2></div>
 <nav id="menu" aria-label="More tools"></nav>
 </div>
+<section id="topic" hidden>
+<div id="topicLead"><div><p class="caption warm"></p><h1 tabindex="-1"></h1><p class="intro"></p><a class="btn primary" id="first"></a></div><div class="spot" aria-hidden="true"></div></div>
+<h2 id="moreTitle" tabindex="-1">More to try</h2><nav id="more" aria-label="Other activities"></nav></section></div>
 <div id="work" hidden>
-<div class="crumbs"><a href="#home">All seven tools</a><button class="link" id="share">Share this example</button></div>
-<div id="panels"></div>
+<div class="crumbs"><a id="toPath" href="#college">College &amp; graduation</a><button class="link" id="share">Share this example</button></div>
+<p id="guidance" hidden class="note"></p><div id="panels"></div>
 <section class="chat" id="chat">
 <div class="chatHead"><div><p class="caption">Take it to a chat</p><h2>Try this with AI</h2></div></div>
 <p>Read the message below. Copy it, open your preferred chat, then paste and send it there.</p>
@@ -73,19 +87,22 @@ Xendaro <span>Open</span></a>
 <details><summary>How do I check the answer?</summary><p id="verify"></p></details>
 </div>
 </section>
-<a class="back" href="#tools">Explore the other tools</a>
+<div class="row between"><a class="back" id="backToTools" href="#tools">Explore the other tools</a><a class="back" href="#start">Switch paths</a></div>
 </div>
 </main>
-<footer><p>Free, open source and independent of UF and the AI providers.<br>Examples are fictional. This page keeps your entries in this tab.</p><button class="link" id="wipe">Clear my entries</button></footer>
+<footer><p><a href="https://github.com/xendaro1/xendaro-open" target="_blank" rel="noopener noreferrer">Open source on GitHub</a> · Independent of AI providers and UF.<br>Fictional examples. Entries stay in this tab until you copy or save them.</p><button class="link" id="wipe">Clear my entries</button></footer>
+<dialog id="playInfo"><button class="link close">Close</button><h2>Play together</h2>
+<ol><li>Pick any story and read it aloud together.</li><li>Let the child choose an answer and tell you what clue they used.</li><li>Try the new question. Make up a different ending or trade roles.</li></ol>
+<p>Everything you need is on the page. Use pretend details and leave names and personal information out.</p></dialog>
 <dialog id="info"><button class="link close">Close</button><h2>How it works</h2>
-<ol><li>Pick a situation. Try the fictional example or type your own non-sensitive details.</li><li>Check the result on this page. For another perspective, choose <strong>Copy message</strong>.</li><li>Open ChatGPT or Claude. Tap the message box, paste the text and press send.</li><li>Come back here for the follow-up and the answer check.</li></ol>
+<ol><li>Pick any path. No age or account needed here. Kids can play with a grown-up on this page. Teens should follow family and school rules and use only services they’re allowed to use.</li><li>Try the example first. Where available, choose <strong>Copy message</strong>.</li><li>Open ChatGPT or Claude. Tap the message box, paste the text and press send.</li><li>Come back here for the follow-up and the answer check.</li></ol>
 <p>Prefer another assistant? Paste the same message there. Skip private documents, passwords and anything you don’t have permission to share.</p>
 <p class="small">There’s no AI running on this page. It uses local calculations and written exercises. Copies can stay on your clipboard. Your AI service sees what you paste into it.</p>
 </dialog>
-<dialog id="erase"><h2>Clear all seven tools?</h2><p>This will reset your work to the examples. Anything you’ve copied, downloaded or sent stays where you put it.</p><div class="row"><button class="btn ghost close">Cancel</button><button class="btn primary" id="confirm">Clear and reset</button></div></dialog>
+<dialog id="erase"><h2>Clear entries on all paths?</h2><p>This will reset your work to the examples. Anything you’ve copied, downloaded or sent stays where you put it.</p><div class="row"><button class="btn ghost close">Cancel</button><button class="btn primary" id="confirm">Clear and reset</button></div></dialog>
 <dialog id="manual"><h2>Copy this text</h2><p>Press and hold the text, choose Select All, then Copy.</p><textarea id="copyText" rows="7" readonly aria-label="Text to copy"></textarea><button class="btn primary close">Done</button></dialog>
 <div role="status" id="toast"></div>
 </div>
-<script src="core.js"></script><script src="app.js"></script>
+<script src="core.js"></script><script src="paths.js"></script><script src="app.js"></script>
 </body>
 </html>

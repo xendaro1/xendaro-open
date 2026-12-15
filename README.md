@@ -1,12 +1,26 @@
 # Xendaro Open
 
-**Life after college, one decision at a time.** Seven tools for a first job, a move or a conversation you want to rehearse. Each works with an ordinary text chat. All examples are fictional.
+**[Open the free activities](https://xendaro-open.dmcvay.chatgpt.site/)** · [Browse all 42 examples](ACTIVITIES.md) · [Get the offline edition](Xendaro_Open.html)
 
-**[Open all seven tools](https://xendaro-open.dmcvay.chatgpt.site)** · [Try the recruiter call](https://xendaro-open.dmcvay.chatgpt.site/#rehearsal-mode)
+Learn to ask a better question, spot a guess and decide what to share. Pick any situation that feels useful. No age, profile or account with Xendaro required.
 
-On a phone? [Open the graduate guide](Xendaro_Open_Grad_Guide.pdf) for all seven activities, links to both chats and answer checks.
+| Start anywhere | Try this first | What to watch for |
+| --- | --- | --- |
+| [Kids & grown-ups](https://xendaro-open.dmcvay.chatgpt.site/#together) | [Catch the robot’s mistake](https://xendaro-open.dmcvay.chatgpt.site/#together/show-me-where) | Did the story say who made the prints? |
+| [Teens & school](https://xendaro-open.dmcvay.chatgpt.site/#teens) | [Pitch a sticker booth](https://xendaro-open.dmcvay.chatgpt.site/#teens/rehearsal-mode) | Did a classmate pick a design or actually pay? |
+| [College & graduation](https://xendaro-open.dmcvay.chatgpt.site/#college) | [Compare two offers](https://xendaro-open.dmcvay.chatgpt.site/#borrow-my-method) | Does the winner change in year two? |
+| [Work & career changes](https://xendaro-open.dmcvay.chatgpt.site/#career) | [Talk through a Friday deadline](https://xendaro-open.dmcvay.chatgpt.site/#career/rehearsal-mode) | What can you actually promise? |
+| [Home & caregiving](https://xendaro-open.dmcvay.chatgpt.site/#family) | [Coordinate a ride](https://xendaro-open.dmcvay.chatgpt.site/#family/pick-up-here) | Who agreed to the return trip? |
+| [Retirement & hobbies](https://xendaro-open.dmcvay.chatgpt.site/#retirement) | [Write a family memory](https://xendaro-open.dmcvay.chatgpt.site/#retirement/keep-the-edit) | Did an assistant quietly fill in a missing year? |
 
-## Start here in 60 seconds
+Every path explores the same seven skills. Try an example and check your answer on the page. Where you see a chat message, you can review it and paste it into a text assistant. Nothing goes to a model automatically. **Larger text** changes the reading size. **Share this example** copies the link to a clean example, leaving your entries out.
+
+Kids play with a grown-up. Their seven activities use read-aloud questions, with no text entry or external chat step. Teens can practice locally too. Follow family and school rules and use only services you’re allowed to use.
+
+## Try a graduate example in 60 seconds
+
+[Open the graduate guide](Xendaro_Open_Grad_Guide.pdf) for seven activities, links to both chats and answer checks.
+
 
 Try this message in [ChatGPT](https://chatgpt.com/), [Claude](https://claude.ai/new) or another text chat.
 
@@ -26,7 +40,7 @@ Now leave the bonus out. Which job comes out ahead? What would you need to know 
 With the full bonus, A comes out $1,160 ahead in year one. B comes out $1,840 ahead in year two. Without the bonus, B leads both years by $1,840. Confirm the bonus conditions. The example leaves taxes, benefits, housing and personal preferences open.
 </details>
 
-## Pick a tool
+## Seven graduate guides
 
 Open any guide below and use its two messages as written. No coding or account with Xendaro required.
 
@@ -42,11 +56,11 @@ Open any guide below and use its two messages as written. No coding or account w
 
 ## Interactive version
 
-Download [Xendaro_Open.html](Xendaro_Open.html) using the download button on its file page. Open the downloaded file in a browser that runs JavaScript. If your phone only previews the source, the seven guides above work directly on GitHub.
+Download [Xendaro_Open.html](Xendaro_Open.html) using the download button on its file page. Open the downloaded file in a browser that runs JavaScript. If your phone only previews the source, use the public link at the top. The seven graduate guides above also work directly on GitHub.
 
 Choose a tool. Try the example before adding any details of your own. **Copy message** copies the reviewed text. **Open ChatGPT** or **Open Claude** opens a chat in a separate tab. Paste it yourself, then return to the tool for the follow-up question and answer check. Your chat service may require a sign-in.
 
-The interactive edition includes a two-year calculator, manual masking, exact-quote search, a selective handoff, an editable writing rule, three recruiter questions and seven two-part challenges. The exercises also work without an assistant.
+Try a comparison, a privacy check, a passage review, a handoff, a writing rule, a rehearsal or a two-part challenge. The family story exercise can also save a plain-text keepsake. All examples are fictional.
 
 ## Where the information goes
 
