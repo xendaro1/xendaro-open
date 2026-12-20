@@ -95,3 +95,141 @@ test('app source does not initiate network requests, browser tracking or media c
  assert.doesNotMatch(html,/<form\b|<iframe\b|<(script|img)[^>]+src="https?:/i);
  assert.match(html,/founder@xendaro\.com/);
 });
+
+// Browser code loaded in a sandbox with stand-in elements. Each slice runs exactly as written in app.js or coaching.js.
+const vm=require('node:vm');
+const source=f=>fs.readFileSync(path.join(__dirname,f),'utf8');
+const slice=(src,start,end)=>{const a=src.indexOf(start),b=src.indexOf(end,a);assert.ok(a>=0&&b>a,start);return src.slice(a,b);};
+function element(){
+  const attrs={};
+  return {attrs,hidden:false,innerHTML:'',textContent:'',children:[],
+    append(...n){this.children.push(...n);},replaceChildren(){this.children=[];},
+    setAttribute(k,v){attrs[k]=String(v);},getAttribute(k){return k in attrs?attrs[k]:null;},
+    querySelector(){return this.jump||(this.jump=element());},focus(){this.focused=true;},scrollIntoView(){}};
+}
+function sandbox(track){
+  const els={};
+  const ctx={Paths:require('./paths.js'),XO:xo,resetters:[],sections:[],els,
+    $:id=>els[id]||(els[id]=element()),
+    make:(tag,text)=>{const e=element();e.tag=tag;e.textContent=text;if(tag==='section')ctx.sections.push(e);return e;}};
+  vm.createContext(ctx);
+  const app=source('app.js');
+  vm.runInContext(slice(app,'const tools=[','let active=')+`var profile=Paths.list[${JSON.stringify(track)}];`+slice(app,'function panel(','function chat('),ctx);
+  return ctx;
+}
+const intro=section=>section.innerHTML.match(/<p class="intro">(.*?)<\/p>/)[1];
+test('each student lab keeps its own scenario',()=>{
+  const ctx=sandbox('teens');
+  vm.runInContext(slice(source('coaching.js'),'function schoolLab(','function mountSchool('),ctx);
+  for(const i of [1,2,3,4]){
+    ctx.sections.length=0;ctx.schoolLab(i);
+    const text=intro(ctx.sections[0]);
+    assert.doesNotMatch(text,/chat/i);
+    assert.equal(ctx.sections[0].innerHTML.match(/<h1[^>]*>(.*?)<\/h1>/)[1],list.teens.cards[i][0]);
+  }
+  ctx.sections.length=0;ctx.schoolLab(3);
+  assert.match(intro(ctx.sections[0]),/Two plants started at 4 cm/);
+});
+test('adult handoff panels keep the chat hint on their own paths',()=>{
+  for(const [key,p] of Object.entries(list).filter(([,p])=>p.notes)){
+    const ctx=sandbox(key);ctx.panel(3,'Start the next chat here.','generic','');
+    assert.equal(intro(ctx.sections[0]),p.cards[3][1]+' Select just the lines you want to bring into your next chat.');
+  }
+});
+test('the optional AI message link leaves the message box in the tab order',()=>{
+  for(const ready of [true,false]){
+    const ctx=sandbox('college');
+    ctx.$('ready').hidden=!ready;
+    ctx.panel(0,'Heading','Intro','');ctx.sections[0].jump.onclick();
+    const dest=ctx.$(ready?'prompt':'blocked');
+    assert.ok(dest.focused);
+    assert.equal(ctx.$('prompt').getAttribute('tabindex'),null);
+    if(!ready)assert.equal(dest.getAttribute('tabindex'),'-1');
+  }
+});
+test('every dialog is labelled by its own heading',()=>{
+  for(const f of ['index.html','Xendaro_Open.html']){
+    const dialogs=[...source(f).matchAll(/<dialog\b([^>]*)>([\s\S]*?)<\/dialog>/g)];
+    assert.ok(dialogs.length>=6,f);
+    for(const [,attrs,body] of dialogs){
+      const id=(attrs.match(/aria-labelledby="([^"]+)"/)||[])[1];
+      assert.ok(id,f+' '+attrs);
+      assert.match(body,new RegExp(`<h2[^>]*\\bid="${id}"`),f+' '+id);
+    }
+  }
+});
+test('suggested contacts are masked only as whole contacts',()=>{
+  let text="jo@example.org and bo.jo@example.org, 305-555-0117 and 1-305-555-0117; o'brien@example.org",seq=1;
+  for(let left=xo.suggestions(text);left.length;left=xo.suggestions(text)){
+    const next=xo.maskContact(text,left[0],'[detail '+seq+++']');
+    assert.notEqual(next,text);text=next;
+  }
+  assert.equal(text,'[detail 1] and [detail 2], [detail 3] and [detail 4]; [detail 5]');
+});
+test('contact suggestions find unformatted numbers and skip longer digit runs',()=>{
+  assert.deepEqual(xo.suggestions('Call 3055550117 or (305) 555-0117'),['3055550117','(305) 555-0117']);
+  assert.deepEqual(xo.suggestions('Account 9912345-555-0142, card 4111-1111-1111-1111'),[]);
+  assert.deepEqual(xo.suggestions("Mail 'jo@example.org' or o'brien@example.org."),['jo@example.org',"o'brien@example.org"]);
+  assert.equal(xo.maskContact('x jo@example.org $1','jo@example.org','$&'),'x $& $1');
+});
+test('every contact is suggested, not only the first twelve',()=>{
+  const text=Array.from({length:15},(_,i)=>`u${i}@example.org`).join(' ');
+  assert.equal(xo.suggestions(text).length,15);
+});
+test('contact suggestions stay fast on long pasted text',()=>{
+  for(const text of ["'a".repeat(4000),'a@'.repeat(4000),'1-'.repeat(4000),'a.'.repeat(4000)+'@']){
+    const t=process.hrtime.bigint();xo.suggestions(text);
+    assert.ok(Number(process.hrtime.bigint()-t)/1e6<200,text.slice(0,6));
+  }
+});
+test('page, styles and portable build load nothing remote',()=>{
+  const apis=/\b(fetch|XMLHttpRequest|sendBeacon|WebSocket|EventSource|localStorage|sessionStorage|indexedDB|getUserMedia|MediaRecorder|geolocation|document\.cookie)\b/;
+  for(const f of ['style.css','index.html','Xendaro_Open.html']){
+    const text=source(f);
+    assert.doesNotMatch(text,apis,f);
+    assert.doesNotMatch(text,/@import|\burl\(\s*["']?\s*(?:[a-z]+:)?\/\//,f);
+    assert.doesNotMatch(text,/<(?!a\b)[a-z]+\b[^>]*\s(?:src|href|srcset|poster|data)\s*=\s*["']?\s*(?:[a-z]+:)?\/\//i,f);
+    assert.doesNotMatch(text,/<(?:iframe|form|embed|object|base)\b/i,f);
+  }
+});
+test('the content security policy allows no outbound connections',()=>{
+  for(const f of ['index.html','Xendaro_Open.html']){
+    const metas=[...source(f).matchAll(/<meta http-equiv="Content-Security-Policy" content="([^"]*)">/g)];
+    assert.equal(metas.length,1,f);
+    const csp=metas[0][1];
+    assert.match(csp,/^default-src 'none';/);
+    assert.doesNotMatch(csp,/connect-src|frame-src|worker-src|https?:|\/\/|\*/);
+    for(const part of csp.split(';').map(s=>s.trim()).filter(Boolean)){
+      const [name,...values]=part.split(/\s+/);
+      for(const v of values)assert.ok(["'none'","'self'","'unsafe-inline'",'data:'].includes(v),f+' '+name+' '+v);
+      if(values.includes('data:'))assert.equal(name,'img-src');
+    }
+  }
+});
+
+const os=require('node:os'),{spawnSync}=require('node:child_process');
+const python=spawnSync('python3',['-c','pass']).status===0;
+const sources=['index.html','style.css','core.js','paths.js','coaching.js','app.js','build.py'];
+function buildCopy(edit){
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'xo-build-'));
+  for(const f of sources)fs.copyFileSync(path.join(__dirname,f),path.join(dir,f));
+  if(edit)edit(dir);
+  const out=path.join(dir,'out.html');
+  const run=spawnSync('python3',['-I',path.join(dir,'build.py'),out],{encoding:'utf8'});
+  return {run,out,dir};
+}
+test('the committed single file matches a fresh build',{skip:!python&&'python3 not found'},()=>{
+  const {run,out,dir}=buildCopy();
+  assert.equal(run.status,0,run.stderr);
+  assert.ok(fs.readFileSync(out).equals(fs.readFileSync(path.join(__dirname,'Xendaro_Open.html'))),'run python3 -I build.py and commit Xendaro_Open.html');
+  fs.rmSync(dir,{recursive:true});
+});
+test('the build refuses sources that could end an inline block early',{skip:!python&&'python3 not found'},()=>{
+  for(const [file,bad] of [['app.js','/* </script> */'],['core.js','// </SCRIPT'],['style.css','/* </style> */'],['paths.js','/* <!-- */']]){
+    const {run,out,dir}=buildCopy(d=>fs.appendFileSync(path.join(d,file),'\n'+bad+'\n'));
+    assert.notEqual(run.status,0,file);
+    assert.match(run.stderr,new RegExp(file.replace('.','\\.')));
+    assert.ok(!fs.existsSync(out),file);
+    fs.rmSync(dir,{recursive:true});
+  }
+});

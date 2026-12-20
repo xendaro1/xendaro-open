@@ -21,7 +21,7 @@ function panel(i,heading,intro,html){
   const [id,name]=tools[i];
   if(profile?.cards){
     heading=profile.cards[i][0];
-    if(i===3)intro=profile.cards[i][1]+' Select just the lines you want to bring into your next chat.';
+    if(i===3&&profile.notes)intro=profile.cards[i][1]+' Select just the lines you want to bring into your next chat.';
   }
   const section=make('section','');
   section.id='page-'+id;
@@ -30,7 +30,7 @@ function panel(i,heading,intro,html){
   section.innerHTML=`<div class="heading"><p class="caption warm">${name}</p><h1 tabindex="-1">${heading}</h1><p class="intro">${intro}</p><button class="link jump">Optional AI message</button></div>${html}`;
   section.querySelector('.jump').onclick=()=>{
     const dest=$('ready').hidden?$('blocked'):$('prompt');
-    dest.setAttribute('tabindex','-1');dest.focus({preventScroll:true});
+    if(dest===$('blocked'))dest.setAttribute('tabindex','-1');dest.focus({preventScroll:true});
     $('chat').scrollIntoView({block:'start'});
   };
   $('panels').append(section);
@@ -141,7 +141,7 @@ function startMask(){
     $('undo').disabled=!undo.length;
     $('suggest').replaceChildren();
     XO.suggestions(body).forEach(word=>{
-      const b=make('button','Hide '+word,'btn ghost');b.onclick=()=>hide(word);$('suggest').append(b);
+      const b=make('button','Hide '+word,'btn ghost');b.onclick=()=>hide(word,true);$('suggest').append(b);
     });
     const usable=body.trim()&&$('review').checked;
     $('cleanCopy').disabled=!usable;
@@ -156,9 +156,9 @@ function startMask(){
     const n=term.trim()?val('raw').split(term).length-1:0;
     $('hide').disabled=!n;put('hide',n?'Replace '+n+' match'+(n===1?'':'es'):'Replace matches');
   }
-  function hide(word){
+  function hide(word,contact){
     const body=val('raw');while(body.includes('[detail '+seq+']'))seq++;
-    const next=XO.mask(body,word,'[detail '+seq+']');
+    const next=(contact?XO.maskContact:XO.mask)(body,word,'[detail '+seq+']');
     if(next.length>8000)return toast('Try a shorter passage or a longer phrase.');
     if(next===body)return;
     undo.push(body);if(undo.length>20)undo.shift();seq++;

@@ -26,10 +26,14 @@ const XO = (() => {
     if(!selected.trim())return text;
     return text.split(selected).join(token);
   }
+  // A whole email address or US phone number. The lookbehinds stop a match from starting
+  // inside a longer address or digit run, so hiding one contact never cuts into another.
+  const contact=()=>/(?<![\w.+%-])\w[\w.+%'-]*@[\w-]+(?:\.[\w-]+)*\.[a-zA-Z]{2,}|(?<![\d+])(?:\+?1[ .-]?)?(?:\(\d{3}\)|\d{3})[ .-]?\d{3}[ .-]?\d{4}(?!\d)/g;
   function suggestions(text) {
-    const email=/[\w.+%-]+@[\w.-]+\.[a-zA-Z]{2,}/g;
-    const phone=/(?:\+?1[ .-]?)?(?:\(\d{3}\)|\d{3})[ .-]?\d{3}[ .-]\d{4}\b/g;
-    return [...new Set([...(text.match(email)||[]),...(text.match(phone)||[])])].slice(0,12);
+    return [...new Set(text.match(contact())||[])];
+  }
+  function maskContact(text, word, token) {
+    return text.replace(contact(),m=>m===word?token:m);
   }
   function excerpts(text, phrase) {
     const q=phrase.trim();
@@ -92,6 +96,6 @@ const XO = (() => {
   function assess(questions,picks) {
     return questions.reduce((total,q,i)=>total+Number(q.best===picks[i]),0);
   }
-  return {money,dollars,compare,mask,suggestions,excerpts,note,rule,interview,pairs,assess};
+  return {money,dollars,compare,mask,maskContact,suggestions,excerpts,note,rule,interview,pairs,assess};
 })();
 if (typeof module!=='undefined') module.exports=XO;

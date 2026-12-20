@@ -106,18 +106,18 @@ Xendaro <span>Open</span></a>
 <p>Parents, teachers and other adults can contact Xendaro at <a href="mailto:founder@xendaro.com">founder@xendaro.com</a> for access, correction or deletion requests. Include the page and approximate time. Do not send a student’s name, private documents or screenshots. We use correspondence to respond, investigate and address the request. We retain it only as needed for that purpose and applicable obligations.</p>
 <button class="btn primary close">Done</button>
 </dialog>
-<dialog id="playInfo"><button class="link close">Close</button><h2>For facilitators</h2>
+<dialog id="playInfo" aria-labelledby="playInfoTitle"><button class="link close">Close</button><h2 id="playInfoTitle">For facilitators</h2>
 <p>Choose one skill. Try the scenario privately. Then put the device away and lead a discussion using the question and evidence check. No student login, roster or recording is needed.</p></dialog>
-<dialog id="schoolInfo"><button class="link close">Close</button><h2>How to practice</h2>
+<dialog id="schoolInfo" aria-labelledby="schoolInfoTitle"><button class="link close">Close</button><h2 id="schoolInfoTitle">How to practice</h2>
 <p>Pick a fictional example. Choose an answer and read the explanation. In the pitch rehearsal, hide your script, speak out loud, then take a judge’s follow-up. No microphone, chat or account is needed. Nothing is submitted.</p>
 <p>For eligible teens 13+ who meet the local digital-consent age. Follow school and family rules. This is independent practice, with no competition scores.</p></dialog>
-<dialog id="info"><button class="link close">Close</button><h2>How it works</h2>
+<dialog id="info" aria-labelledby="infoTitle"><button class="link close">Close</button><h2 id="infoTitle">How it works</h2>
 <ol><li>Pick a situation and try the example. Complete it here for free. No AI account is needed.</li><li>Try the example first. Where available, choose <strong>Copy message</strong>.</li><li>Use only a service you are allowed to use. Open ChatGPT or Claude, paste the reviewed text and press send.</li><li>Come back here for the follow-up and the answer check.</li></ol>
 <p>Prefer another assistant? Paste the same message there. Skip private documents, passwords and anything you don’t have permission to share.</p>
 <p class="small">There’s no AI running on this page. It uses local calculations and written exercises. Copies can stay on your clipboard. Your AI service sees what you paste into it. See Privacy &amp; age limits for hosting information.</p>
 </dialog>
-<dialog id="erase"><h2>Clear entries on all paths?</h2><p>This will reset your work to the examples. Anything you’ve copied, downloaded or sent stays where you put it.</p><div class="row"><button class="btn ghost close">Cancel</button><button class="btn primary" id="confirm">Clear and reset</button></div></dialog>
-<dialog id="manual"><h2>Copy this text</h2><p>Press and hold the text, choose Select All, then Copy.</p><textarea id="copyText" rows="7" readonly aria-label="Text to copy"></textarea><button class="btn primary close">Done</button></dialog>
+<dialog id="erase" aria-labelledby="eraseTitle"><h2 id="eraseTitle">Clear entries on all paths?</h2><p>This will reset your work to the examples. Anything you’ve copied, downloaded or sent stays where you put it.</p><div class="row"><button class="btn ghost close">Cancel</button><button class="btn primary" id="confirm">Clear and reset</button></div></dialog>
+<dialog id="manual" aria-labelledby="manualTitle"><h2 id="manualTitle">Copy this text</h2><p>Press and hold the text, choose Select All, then Copy.</p><textarea id="copyText" rows="7" readonly aria-label="Text to copy"></textarea><button class="btn primary close">Done</button></dialog>
 <div role="status" id="toast"></div>
 </div>
 <script src="core.js"></script><script src="paths.js"></script><script src="coaching.js"></script><script src="app.js"></script>
