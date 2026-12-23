@@ -154,7 +154,7 @@ function startPitch(){
     const math=`Each $${v.price} sale leaves $${unit} after $${v.cost} in supplies. ${n} sales cover the $${v.fee} event fee.`;
     const rounds=[
       ['“How do you know people will pay?”',v.test,['We already have customers.',v.claim,'Everyone who sees it will buy one.'],1,'Interest is a clue. A paid order at your price is stronger evidence.'],
-      ['“When do you break even?”',`Price $${v.price}. Supplies $${v.cost} per sale. Event fee $${v.fee}. Assume no other costs.`,[math,`After ${n-1} sales. I used the full selling price.`,'After the first sale, since the price covers supplies.'],0,`$${v.price} − $${v.cost} = $${unit} left per sale. $${v.fee} ÷ $${unit} = ${n} sales. The next sale earns $${unit}.`],
+      ['“When do you break even?”',`Price $${v.price}. Supplies $${v.cost} per sale. Event fee $${v.fee}. Assume no other costs.`,[math,`After ${Math.round(v.fee/v.price)} sales. I divided the $${v.fee} fee by the full $${v.price} price.`,'After the first sale, since the price covers supplies.'],0,`$${v.price} − $${v.cost} = $${unit} left per sale. $${v.fee} ÷ $${unit} = ${n} sales. The next sale earns $${unit}.`],
       ['“What do you need from me?”',`Your first test has room for ${v.cap} sales. You have one event.`,['Let’s commit to a full year.','Tell people about it and see what happens.',v.ask+' '+v.action],2,'A small request with a price and a measurement gives the judge a reason to say yes.']
     ];
     $('brief').hidden=round>0;

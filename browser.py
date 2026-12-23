@@ -1,5 +1,5 @@
 """Test the offline GitHub edition. Install Python Playwright and its Chromium first."""
-import os, sys
+import os, re, sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 root=Path(__file__).resolve().parent
@@ -289,6 +289,11 @@ with sync_playwright() as pw:
             for j,fee in enumerate([12,18,20]):
                 p.locator('#ventures button').nth(j).click()
                 for i in [1,0,2]:
+                    if i==0:
+                        price,cost,event=map(int,re.findall(r'\$(\d+)',p.inner_text('#given')))
+                        wrong=p.locator('#responses button').nth(1).inner_text()
+                        shown=int(re.search(r'After (\d+) sales',wrong).group(1))
+                        assert event==fee and shown==round(fee/price) and shown!=fee//(price-cost) and f'divided the ${fee} fee by the full ${price} price' in wrong,wrong
                     p.locator('#responses button').nth(i if j!=1 else 1).click()
                     p.click('#nextQ')
                 assert '$'+str(fee) in p.inner_text('#pitchCard')
