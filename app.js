@@ -558,7 +558,7 @@ $('share').onclick=()=>share(track===facilitators?playUrl(facilitators,tools.fin
 $('sharePath').onclick=()=>share('#'+track);
 $('bigger').onclick=()=>{
   const on=document.documentElement.classList.toggle('large');
-  $('bigger').setAttribute('aria-pressed',String(on));put('bigger',on?'Usual text':'Larger text');
+  $('bigger').setAttribute('aria-pressed',String(on));
 };
 $('panels').before(make('div','','games'));
 $('work').querySelector('.games').id='play';

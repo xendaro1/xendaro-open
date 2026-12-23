@@ -117,6 +117,7 @@ with sync_playwright() as pw:
     for width,large in [(390,False),(1280,False),(768,False),(320,False),(320,True),(390,True)]:
         p.set_viewport_size({'width':width,'height':860})
         if large!=(p.get_attribute('#bigger','aria-pressed')=='true'):p.click('#bigger')
+        assert p.get_by_role('button',name='Larger text',pressed=large,exact=True).count()==1 and p.inner_text('#bigger')=='Larger text',(width,large)
         visit('start')
         assert p.locator('#paths a').count()==6
         assert p.is_visible('#welcome')
@@ -142,7 +143,7 @@ with sync_playwright() as pw:
                     if i not in [1,3]:assert p.input_value('#prompt') and p.text_content('#verify') and p.text_content('#follow')
                 if width==390 and not large and ((k=='together' and i==2) or (k=='retirement' and i==4) or (k=='teens' and i==0)):shot(k+'-exercise.png')
     print('Checked 42 activities, six path pages, home and larger text')
-    p.click('#bigger')
+    p.click('#bigger');assert p.get_by_role('button',name='Larger text',pressed=False,exact=True).count()==1
     for k in keys:
         visit(k)
         if k=='teens':
