@@ -167,7 +167,7 @@ function startPitch(){
       picks.push(answer===q[3]);reveal($('responses'),answer,q[3]);
       $('coach').append(make('p',(picks.at(-1)?'Good call. ':'Try the highlighted answer. ')+q[4],'note'));
       put('nextQ',round===2?'Build my pitch':'Next judge');$('nextQ').hidden=false;
-      $('nextQ').scrollIntoView({block:'nearest'});
+      $('nextQ').focus();
     });
   }
   function rehearse(v,math,n,unit){

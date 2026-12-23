@@ -270,6 +270,11 @@ with sync_playwright() as pw:
         else:
             p.click('#how');p.wait_for_selector('#schoolInfo');p.click('#schoolInfo .close')
             shot('student-start.png')
+            for judge in range(3):
+                p.locator('#responses button').first.focus();p.keyboard.press('Enter');p.wait_for_timeout(200)
+                assert p.evaluate('document.activeElement.id')=='nextQ',(judge,p.evaluate('document.activeElement.tagName'))
+                p.keyboard.press('Enter')
+            assert p.is_visible('#pitchCard');p.click('#restart')
             for j,fee in enumerate([12,18,20]):
                 p.locator('#ventures button').nth(j).click()
                 for i in [1,0,2]:
