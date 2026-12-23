@@ -172,6 +172,16 @@ with sync_playwright() as pw:
                 p.click('#play .btn')
                 assert p.locator('#play a').get_attribute('href')=='#'+link(k,(i+1)%7)
                 assert copy('#share').endswith('#'+link(k,i))
+            inview='()=>{const r=document.activeElement.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight}'
+            for size in [(1366,768),(390,844)]:
+                p.set_viewport_size({'width':size[0],'height':size[1]})
+                for i in range(7):
+                    visit(link(k,i))
+                    p.locator('#play .choice').first.focus();p.keyboard.press('Enter')
+                    assert p.evaluate('document.activeElement.textContent')=='See the answer' and p.evaluate(inview),(size,i)
+                    p.keyboard.press('Enter')
+                    assert p.evaluate("document.activeElement.getAttribute('href')")=='#'+link(k,(i+1)%7) and p.evaluate(inview),(size,i)
+            p.set_viewport_size({'width':390,'height':860})
             continue
         visit(link(k,0))
         prior=p.inner_text('#amount')

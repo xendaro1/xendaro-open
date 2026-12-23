@@ -455,9 +455,9 @@ function play(i){
     see.onclick=()=>{
       const row=make('div','','row');row.append(next,again);
       see.replaceWith(make('p',check,'note'),row);
-      next.focus({preventScroll:true});
+      next.focus();
     };
-    see.focus({preventScroll:true});
+    see.focus();
   });
   const title=make('h1',label);title.tabIndex=-1;
   box.append(make('p','Facilitator guide · '+tools[i][1],'caption warm'),title,game);
