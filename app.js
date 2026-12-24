@@ -139,7 +139,7 @@ function startMask(){
   panel(1,'What can you leave out?','Start with a short excerpt. Tap a suggestion or select any words you want to hide. Review the entire result before copying.',`
   <div class="sheet"><div class="row between"><h3>${d?d[0]:"Résumé excerpt"}</h3><button id="maskReset" class="link">Clear example</button></div>
   <textarea rows="5" id="raw" spellcheck="false" autocomplete="off" aria-label="Excerpt to edit" maxlength="8000"></textarea>
-  <p class="small">Use only text you’re allowed to share. Email and phone suggestions can miss details. Check names, locations and indirect clues.</p>
+  <p class="small">Use only text you’re allowed to share. Email and US phone suggestions can miss details. Check names, locations and indirect clues.</p>
   <div id="suggest" class="row"></div>
   <label>Exact words to replace<input id="find" autocomplete="off" spellcheck="false" placeholder="Select a name or type it here"></label>
   <div class="row"><button id="hide" class="btn ghost">Replace matches</button><button id="undo" class="link">Undo</button></div>
@@ -156,7 +156,7 @@ function startMask(){
     // A pasted contact list can hold hundreds. Show twelve, say how many more there are and open the rest on request.
     const found=XO.suggestions(body),more=every?0:Math.max(0,found.length-12);
     found.slice(0,found.length-more).forEach(word=>{
-      const b=make('button','Hide '+word,'btn ghost');b.onclick=()=>hide(word,true);$('suggest').append(b);
+      const b=make('button','Hide '+word,'btn ghost');b.onclick=()=>hide(word);$('suggest').append(b);
     });
     if(more){
       const open=make('button','Show all '+found.length,'link');
@@ -172,13 +172,12 @@ function startMask(){
     hits();
   }
   function hits(){
-    const term=val('find');
-    const n=term.trim()?val('raw').split(term).length-1:0;
+    const n=XO.matches(val('raw'),val('find'));
     $('hide').disabled=!n;put('hide',n?'Replace '+n+' match'+(n===1?'':'es'):'Replace matches');
   }
-  function hide(word,contact){
+  function hide(word){
     const body=val('raw');while(body.includes('[detail '+seq+']'))seq++;
-    const next=(contact?XO.maskContact:XO.mask)(body,word,'[detail '+seq+']');
+    const next=XO.mask(body,word,'[detail '+seq+']');
     if(next.length>8000)return toast('Try a shorter passage or a longer phrase.');
     if(next===body)return;
     undo.push(body);if(undo.length>20)undo.shift();seq++;

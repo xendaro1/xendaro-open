@@ -179,16 +179,35 @@ test('every dialog is labelled by its own heading',()=>{
 test('suggested contacts are masked only as whole contacts',()=>{
   let text="jo@example.org and bo.jo@example.org, 305-555-0117 and 1-305-555-0117; o'brien@example.org",seq=1;
   for(let left=xo.suggestions(text);left.length;left=xo.suggestions(text)){
-    const next=xo.maskContact(text,left[0],'[detail '+seq+++']');
+    const next=xo.mask(text,left[0],'[detail '+seq+++']');
     assert.notEqual(next,text);text=next;
   }
   assert.equal(text,'[detail 1] and [detail 2], [detail 3] and [detail 4]; [detail 5]');
+});
+test('words typed by hand never cut into a placeholder or into a longer contact',()=>{
+  // A word that is also in a placeholder: the placeholder stays whole, and the count says what will change.
+  assert.equal(xo.mask('[detail 1] wrote a detail','detail','[detail 2]'),'[detail 1] wrote a [detail 2]');
+  assert.equal(xo.matches('[detail 1] wrote a detail','detail'),1);
+  assert.equal(xo.matches('[detail 12] and [detail 1]','1'),0);
+  assert.equal(xo.matches('Call [detail 1] today','l 1] to'),0);
+  // Chosen words that hold a whole placeholder can still be hidden together with it.
+  assert.equal(xo.mask('Jordan [detail 1] Lee, then [detail 1] Lee','Jordan [detail 1] Lee','[detail 2]'),'[detail 2], then [detail 1] Lee');
+  // A whole address or number counts only where it stands as a contact of its own.
+  const two='jo@example.org and bo.jo@example.org, jo@example.org';
+  assert.equal(xo.mask(two,'jo@example.org','[detail 1]'),'[detail 1] and bo.jo@example.org, [detail 1]');
+  assert.equal(xo.matches(two,'jo@example.org'),2);
+  assert.equal(xo.matches('bo.jo@example.org','jo@example.org'),0);
+  assert.equal(xo.mask('Call 352-555-0142 or 1352-555-01427','352-555-0142','[detail 1]'),'Call [detail 1] or 1352-555-01427');
+  // Anything else is still replaced wherever those exact characters stand, part of a word included.
+  assert.equal(xo.mask('Ann, Annie and ann','Ann','[detail 1]'),'[detail 1], [detail 1]ie and ann');
+  assert.equal(xo.mask('Room 555-0142','555-0142','$&'),'Room $&');
+  for(const nothing of ['','  '])assert.deepEqual([xo.matches('a  b',nothing),xo.mask('a  b',nothing,'X')],[0,'a  b']);
 });
 test('contact suggestions find unformatted numbers and skip longer digit runs',()=>{
   assert.deepEqual(xo.suggestions('Call 3055550117 or (305) 555-0117'),['3055550117','(305) 555-0117']);
   assert.deepEqual(xo.suggestions('Account 9912345-555-0142, card 4111-1111-1111-1111'),[]);
   assert.deepEqual(xo.suggestions("Mail 'jo@example.org' or o'brien@example.org."),['jo@example.org',"o'brien@example.org"]);
-  assert.equal(xo.maskContact('x jo@example.org $1','jo@example.org','$&'),'x $& $1');
+  assert.equal(xo.mask('x jo@example.org $1','jo@example.org','$&'),'x $& $1');
 });
 test('every contact is suggested, not only the first twelve',()=>{
   const text=Array.from({length:15},(_,i)=>`u${i}@example.org`).join(' ');
@@ -201,7 +220,7 @@ test('contact suggestions stay fast on text ten times the size the box accepts',
     '-'.repeat(80000),' -'.repeat(40000),'a@'+'b.'.repeat(40000)+'1',('a@'+'b.'.repeat(30)+' ').repeat(1200),
     Array.from({length:8000},(_,i)=>'u'+i+'@ex.co').join(' '),'jo@ex.co'.repeat(10000)];
   for(const text of inputs){
-    const t=process.hrtime.bigint();xo.suggestions(text);xo.maskContact(text,'jo@example.org','[detail 1]');
+    const t=process.hrtime.bigint();xo.suggestions(text);xo.mask(text,'jo@example.org','[detail 1]');
     assert.ok(Number(process.hrtime.bigint()-t)/1e6<200,text.slice(0,6));
   }
 });
@@ -212,14 +231,14 @@ test('no script needs regular-expression lookbehind, which older Safari cannot r
 test('an address is suggested without the punctuation in front of it',()=>{
   assert.deepEqual(xo.suggestions('Email:-jo@example.org or ...bo@example.org or .al@example.org'),['jo@example.org','bo@example.org','al@example.org']);
   assert.deepEqual(xo.suggestions('-jo@example.org\n-bo@example.org\n+ al@example.org'),['jo@example.org','bo@example.org','al@example.org']);
-  assert.equal(xo.maskContact('Email:-jo@example.org or ...bo.jo@example.org','jo@example.org','[detail 1]'),'Email:-[detail 1] or ...bo.jo@example.org');
-  assert.equal(xo.maskContact('Call:305-555-0117 or 1-305-555-0117','305-555-0117','[detail 1]'),'Call:[detail 1] or 1-305-555-0117');
+  assert.equal(xo.mask('Email:-jo@example.org or ...bo.jo@example.org','jo@example.org','[detail 1]'),'Email:-[detail 1] or ...bo.jo@example.org');
+  assert.equal(xo.mask('Call:305-555-0117 or 1-305-555-0117','305-555-0117','[detail 1]'),'Call:[detail 1] or 1-305-555-0117');
 });
 test('a contact that touches the one before it is still found',()=>{
   const text="jo@example.org(305) 555-0117, bo@example.org3055550118, o'brien@example.org'al@example.org";
   assert.deepEqual(xo.suggestions(text),['jo@example.org','(305) 555-0117','bo@example.org','3055550118',"o'brien@example.org",'al@example.org']);
-  assert.equal(xo.maskContact(text,'(305) 555-0117','[detail 1]'),"jo@example.org[detail 1], bo@example.org3055550118, o'brien@example.org'al@example.org");
-  assert.equal(xo.maskContact(text,'al@example.org','[detail 1]'),"jo@example.org(305) 555-0117, bo@example.org3055550118, o'brien@example.org'[detail 1]");
+  assert.equal(xo.mask(text,'(305) 555-0117','[detail 1]'),"jo@example.org[detail 1], bo@example.org3055550118, o'brien@example.org'al@example.org");
+  assert.equal(xo.mask(text,'al@example.org','[detail 1]'),"jo@example.org(305) 555-0117, bo@example.org3055550118, o'brien@example.org'[detail 1]");
   assert.deepEqual(xo.suggestions('30555501173055550118'),[]);
 });
 test('page, styles and portable build load nothing remote',()=>{

@@ -22,10 +22,6 @@ const XO = (() => {
     });
     return {data,totals,leads};
   }
-  function mask(text, selected, token) {
-    if(!selected.trim())return text;
-    return text.split(selected).join(token);
-  }
   // A whole email address or US phone number. The pattern uses no lookbehind, which older
   // Safari cannot read. Each contact is found together with the character in front of it:
   // group 1 or 4 is that character (or the start of the text), group 2 is punctuation
@@ -47,9 +43,25 @@ const XO = (() => {
   function suggestions(text) {
     return [...new Set(contacts(text).map(c=>c.word))];
   }
-  function maskContact(text, word, token) {
+  // Where the chosen words stand. A whole address or number counts only as a contact of its
+  // own, never as a part of a longer one. Any other words count wherever those exact
+  // characters are, unless that would cut into a placeholder that is already in the text.
+  function places(text, selected) {
+    if(!selected.trim())return [];
+    if(contacts(selected).some(c=>c.word===selected))return contacts(text).filter(c=>c.word===selected).map(c=>c.at);
+    const found=[],taken=[...text.matchAll(/\[detail \d+\]/g)].map(m=>[m.index,m.index+m[0].length]);
+    for(let at=text.indexOf(selected);at>=0;){
+      const end=at+selected.length;
+      const whole=taken.every(([a,b])=>end<=a||at>=b||(at<=a&&end>=b));
+      if(whole)found.push(at);
+      at=text.indexOf(selected,whole?end:at+1);
+    }
+    return found;
+  }
+  const matches=(text,selected)=>places(text,selected).length;
+  function mask(text, selected, token) {
     let out='',from=0;
-    for(const c of contacts(text))if(c.word===word){out+=text.slice(from,c.at)+token;from=c.at+word.length;}
+    for(const at of places(text,selected)){out+=text.slice(from,at)+token;from=at+selected.length;}
     return out+text.slice(from);
   }
   function excerpts(text, phrase) {
@@ -113,6 +125,6 @@ const XO = (() => {
   function assess(questions,picks) {
     return questions.reduce((total,q,i)=>total+Number(q.best===picks[i]),0);
   }
-  return {money,dollars,compare,mask,maskContact,suggestions,excerpts,note,rule,interview,pairs,assess};
+  return {money,dollars,compare,mask,matches,suggestions,excerpts,note,rule,interview,pairs,assess};
 })();
 if (typeof module!=='undefined') module.exports=XO;

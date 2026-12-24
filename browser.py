@@ -62,6 +62,15 @@ with sync_playwright() as pw:
     assert p.locator('#suggest button').all_inner_texts()==['Hide jo@example.org','Hide bo.jo@example.org']
     p.locator('#suggest button').first.click()
     assert re.fullmatch(r'Email:-\[detail \d+\] or \.\.\.bo\.jo@example\.org',p.input_value('#raw')),p.input_value('#raw')
+    # The same address typed by hand counts only where it stands alone, and a placeholder stays whole.
+    p.fill('#raw','jo@example.org and bo.jo@example.org gave a detail');p.fill('#find','jo@example.org')
+    assert p.inner_text('#hide')=='Replace 1 match'
+    p.click('#hide')
+    assert re.fullmatch(r'\[detail \d+\] and bo\.jo@example\.org gave a detail',p.input_value('#raw')),p.input_value('#raw')
+    p.fill('#find','jo@example.org');assert p.is_disabled('#hide')
+    p.fill('#find','detail');assert p.inner_text('#hide')=='Replace 1 match'
+    p.click('#hide')
+    assert re.fullmatch(r'\[detail \d+\] and bo\.jo@example\.org gave a \[detail \d+\]',p.input_value('#raw')),p.input_value('#raw')
     # A long contact list shows twelve suggestions, says how many more there are and opens on request.
     people=lambda a,b:['Hide u%d@example.org'%i for i in range(a,b)]
     p.fill('#raw',' '.join(w[5:] for w in people(0,30)))
