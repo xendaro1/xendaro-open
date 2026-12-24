@@ -36,7 +36,7 @@ with sync_playwright() as pw:
     print('Layout checked at 320, 390, 768 and 1280 across all tools')
     p.set_viewport_size({'width':390,'height':840})
     route('home')
-    p.click('#how');assert p.is_visible('#info');p.click('#info .close')
+    p.click('#how');assert p.is_visible('#info') and p.get_by_role('dialog',name='How it works',exact=True).is_visible();p.click('#info .close')
     p.click('#home a[href="#borrow-my-method"]')
     assert 'A by $1,160' in p.inner_text('#totals')
     p.uncheck('#include')
@@ -90,12 +90,12 @@ with sync_playwright() as pw:
             p.click('#change')
     assert p.input_value('#case')=='0'
     p.locator('#chat summary').first.click();assert copy('[data-copy=follow]')
-    p.click('#wipe');p.click('#confirm')
+    p.click('#wipe');assert p.get_by_role('dialog',name='Clear entries on all paths?',exact=True).is_visible();p.click('#confirm')
     assert p.input_value('#p00')=='61000' and not p.is_checked('#ok0')
     assert 'Edited note' not in p.input_value('#line0')
     p.evaluate('() => { navigator.clipboard.writeText=async()=>{throw Error("unavailable")} }')
     p.click('[data-copy=prompt]')
-    assert p.input_value('#copyText')==p.input_value('#prompt')
+    assert p.input_value('#copyText')==p.input_value('#prompt') and p.get_by_role('dialog',name='Copy this text',exact=True).is_visible()
     p.click('#manual .close')
     assert not issues,issues
     print('All seven flows, selective copies, downloads, reset and copy fallback passed. No network requests.')
@@ -138,9 +138,12 @@ with sync_playwright() as pw:
                     assert p.is_visible('#page-'+slugs[i]) and p.is_hidden('#chat')
                     assert not p.locator('input:not([readonly]):visible, textarea:visible, a[href^=http]:visible, form:visible').count()
                     assert not p.input_value('#prompt')
+                    if i==3:assert all(x in p.inner_text('#page-pick-up-here .intro') for x in ['4 cm','9 cm','7 cm']),p.inner_text('#page-pick-up-here .intro')
+                    assert not re.search(r'\bchat',p.inner_text('body'),re.I),(i,width,large)
                 else:
                     assert p.is_visible('#page-'+slugs[i]) and p.is_visible('#chat')
                     if i not in [1,3]:assert p.input_value('#prompt') and p.text_content('#verify') and p.text_content('#follow')
+                    if i==3 and k!='college':assert p.inner_text('#page-pick-up-here .intro').endswith('into your next chat.'),k
                 if width==390 and not large and ((k=='together' and i==2) or (k=='retirement' and i==4) or (k=='teens' and i==0)):shot(k+'-exercise.png')
     print('Checked 42 activities, six path pages, home and larger text')
     p.click('#bigger');assert p.get_by_role('button',name='Larger text',pressed=False,exact=True).count()==1
@@ -165,7 +168,7 @@ with sync_playwright() as pw:
         assert copy('#sharePath').endswith('/#'+k)
         if k=='college':continue
         if k=='together':
-            p.click('#how');p.wait_for_selector('#playInfo');p.click('#playInfo .close')
+            p.click('#how');p.wait_for_selector('#playInfo');assert p.get_by_role('dialog',name='For facilitators',exact=True).is_visible();p.click('#playInfo .close')
             for i in range(7):
                 visit(link(k,i))
                 p.locator('#play .choice').first.click()
@@ -246,7 +249,7 @@ with sync_playwright() as pw:
         p.add_init_script("""Object.defineProperty(navigator,'clipboard',{value:{writeText:async s=>{window.copied=s}}})""")
         p.goto(app.as_uri()+'#'+persona)
         assert not issues,issues
-        p.locator('.privacyOpen:visible').first.click();p.wait_for_selector('#privacy')
+        p.locator('.privacyOpen:visible').first.click();p.wait_for_selector('#privacy');assert p.get_by_role('dialog',name='Privacy & age limits',exact=True).is_visible()
         assert 'founder@xendaro.com' in p.inner_text('#privacy')
         p.click('#privacy .close')
         if persona.startswith('retirement'):
@@ -279,7 +282,7 @@ with sync_playwright() as pw:
             p.click('#closingCall a');p.wait_for_selector('#whatIf')
             assert not p.is_checked('#include') and p.inner_text('#gradAsk')==ask
         else:
-            p.click('#how');p.wait_for_selector('#schoolInfo');p.click('#schoolInfo .close')
+            p.click('#how');p.wait_for_selector('#schoolInfo');assert p.get_by_role('dialog',name='How to practice',exact=True).is_visible();p.click('#schoolInfo .close')
             shot('student-start.png')
             for judge in range(3):
                 p.locator('#responses button').first.focus();p.keyboard.press('Enter');p.wait_for_timeout(200)
