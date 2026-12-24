@@ -101,7 +101,8 @@ def look(address,browser,wait=1500):
     same=[f for f in ['index.html','Xendaro_Open.html'] if mark((root/f).read_text(encoding='utf-8'))==mark(served)]
     lines.append('The page is '+(same[0]+' of this folder' if same else 'neither index.html nor Xendaro_Open.html of this folder'))
     if not same:problems.append(lines[-1])
-    say('Headers of the page',set(first.all_headers()),wrong=False)
+    # Not all_headers(): it also names a header that was only asked for, as set-cookie was above.
+    say('Headers of the page',{h['name'].lower() for h in first.headers_array()},wrong=False)
     context.close()
     return lines,problems
 if __name__=='__main__':

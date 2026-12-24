@@ -488,12 +488,14 @@ with sync_playwright() as pw:
     address=f'http://127.0.0.1:{server.server_port}/'
     lines,problems=look(address,b,300)
     assert not problems and len(lines)==11,lines
+    assert lines[-1].startswith('Headers of the page') and 'content-type' in lines[-1] and 'set-cookie' not in lines[-1],lines[-1]
     # Scripts that come by way of another address are still the ones in this folder.
     Host.moves=True;lines,problems=look(address,b,300);Host.moves=False
     assert not problems,problems
     Host.adds=True
     lines,problems=look(address,b,300)
     assert any('visitor for 127.0.0.1' in x for x in problems) and any(x.startswith('Scripts that are not') and 'build.py' in x for x in problems),problems
+    assert 'set-cookie' in lines[-1],lines[-1]
     if app.name=='index.html':assert any(x.startswith('Style sheets') and 'style.css' in x for x in problems),problems
     # What the policy of the page stops is not called, and is said to be stopped.
     other,third=[ThreadingHTTPServer(('127.0.0.1',0),Host) for _ in range(2)]
