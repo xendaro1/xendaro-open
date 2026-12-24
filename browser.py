@@ -469,6 +469,9 @@ with sync_playwright() as pw:
         def do_GET(self):
             if self.path=='/more.slow.js':return time.sleep(2)
             if self.path=='/more.never.html':return time.sleep(60)
+            if self.path=='/more.half.css':
+                self.send_response(200);self.send_header('content-type','text/css');self.send_header('content-length','99999');self.end_headers()
+                self.wfile.write(b'p{}');self.wfile.flush();return time.sleep(60)
             if self.path.startswith('/more.'):
                 body=Host.files[self.path.split('?')[0]].encode();self.send_response(200)
                 self.send_header('content-type','text/html' if '.html' in self.path else 'text/css' if '.css' in self.path else 'text/javascript');self.end_headers()
@@ -572,6 +575,14 @@ with sync_playwright() as pw:
     lines,problems=look(address,b,300)
     assert line('Hosts called').split(', ')==sorted([there,socket,f'localhost:{other.server_port}']),lines
     assert 'opened no address' in line('Other frames') and '/more.frame.html' in line('Other frames'),lines
+    # Nor does the end of a style sheet come when its frame is taken away while the sheet is still arriving, and one that
+    # is still arriving when the list is made is named too.
+    Host.files={'/more.js':f"const f=document.createElement('iframe');f.src='http://localhost:{other.server_port}/more.frame.html';addEventListener('message',()=>f.remove());document.body.append(f);"
+            "addEventListener('load',()=>{const l=document.createElement('link');l.rel='stylesheet';l.href='/more.half.css';document.body.append(l)})",
+        '/more.frame.html':'<script>setTimeout(()=>parent.postMessage(1,"*"),900)</script>x<link rel="stylesheet" href="/more.half.css">'}
+    Host.extra='<script src="/more.js"></script>'
+    lines,problems=look(address,b,300)
+    assert all(f'http://{h}/more.half.css (its end was not seen)' in line('Style sheets') for h in (f'localhost:{other.server_port}',f'127.0.0.1:{server.server_port}')),lines
     late.cancel()
     for s in (server,other,third):s.shutdown()
     print('The check of the hosted page checked')

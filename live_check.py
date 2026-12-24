@@ -49,9 +49,10 @@ def look(address,browser,wait=1500):
         lines.append(f"{what}: {', '.join(sorted(found)) or 'none'}")
         if found and wrong:problems.append(lines[-1])
     context=browser.new_context()
-    calls,sockets,answers,others,moved=[],[],[],[],set()
+    calls,sockets,answers,whole,others,moved=[],[],[],[],[],set()
     context.on('request',lambda r:calls.append(r) if r.url.startswith('http') else None)
     context.on('response',lambda r:answers.append(r))
+    context.on('requestfinished',lambda r:whole.append(r))
     def watch(p):
         p.on('websocket',lambda s:sockets.append(s.url))
         p.on('frameattached',lambda f:others.append(f))
@@ -79,8 +80,11 @@ def look(address,browser,wait=1500):
         kind=r.request.resource_type
         if kind not in ('script','stylesheet') or 300<=r.status<400:continue
         # The text goes with the frame, worker or window that asked for it. What cannot be read is not known to be ours.
-        try:name,unread=ours.get(mark(r.body().decode('utf-8','replace'))),''
-        except Error:name,unread=None,' (gone before it could be read)'
+        # Nor is it asked for before it is there in full: when its frame goes first, that never comes.
+        name,unread=None,' (its end was not seen)'
+        if r.request in whole:
+            try:name,unread=ours.get(mark(r.body().decode('utf-8','replace'))),''
+            except Error:unread=' (gone before it could be read)'
         if kind=='stylesheet':
             if name!='style.css':sheets.add(place(r.url)+unread)
             continue
