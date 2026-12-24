@@ -382,16 +382,35 @@ with sync_playwright() as pw:
     p=b.new_page(viewport={'width':390,'height':844});p.set_default_timeout(5000)
     p.on('pageerror',lambda e:issues.append(str(e)))
     p.add_init_script(start+""";delete Object.hasOwn;delete Array.prototype.at;delete String.prototype.at;delete window.structuredClone;
-      for(const f of ['showModal','show','close'])delete HTMLDialogElement.prototype[f]""")
+      for(const f of Object.getOwnPropertyNames(HTMLDialogElement.prototype))if(f!=='constructor')delete HTMLDialogElement.prototype[f]""")
     p.goto(app.as_uri())
-    for key in ['retirement','retirement/before-you-paste','teens/rehearsal-mode','together','borrow-my-method']:
-        p.evaluate('s=>location.hash=s',key)
-        assert p.is_hidden('#welcome') and p.locator('h1:visible').count()==1,key
+    every=p.evaluate("Object.keys(tracks).flatMap(k=>[k,...tools.map((_,i)=>playUrl(k,i).slice(1))])")
+    assert len(set(every))==48,every
+    for key in every:
+        visit(key)
+        assert p.is_hidden('#welcome') and p.is_hidden('#help') and p.locator('h1:visible').count()==1,key
+        if '/' in key or key in slugs:assert p.is_visible('#work'),key
     p.evaluate("location.hash='teens/rehearsal-mode'")
     p.locator('#responses button').first.click();assert p.is_visible('#nextQ')
     p.locator('.privacyOpen:visible').first.click();assert p.is_visible('#privacy')
     assert p.evaluate("document.activeElement.closest('dialog').id")=='privacy'
     p.click('#privacy .close');assert p.is_hidden('#privacy')
+    # Closing gives back the button that had the focus and the place on the page. A tapped button has no focus in Safari.
+    for focused in [True,False]:
+        visit('start');p.evaluate('scrollTo(0,40)')
+        p.evaluate("focused=>{const e=[...document.querySelectorAll('.privacyOpen')].find(e=>e.offsetParent);document.activeElement.blur();if(focused)e.focus({preventScroll:true});e.click()}",focused)
+        assert p.evaluate('scrollY')>200,'the window opens as text further down'
+        p.keyboard.press('Enter');assert p.is_hidden('#privacy')
+        assert p.evaluate('scrollY')==40,(focused,p.evaluate('scrollY'))
+        assert p.evaluate("document.activeElement.matches('.privacyOpen')")==focused,focused
+    # Going to another page closes it, so that it does not lead back to a place on the page before.
+    p.locator('.privacyOpen:visible').first.click();visit('family');assert p.is_hidden('#privacy') and p.evaluate('scrollY')==0
+    # Where the clipboard is refused, the story page does not say that it copied.
+    p.evaluate("()=>{navigator.clipboard.writeText=async()=>{throw Error('no')}}")
+    visit('retirement/keep-the-edit');p.click('#newMemory');p.fill('#memory0','A red bicycle');p.click('#memoryCopy');assert p.is_visible('#manual')
+    p.wait_for_function("document.getElementById('memoryStatus').textContent")
+    assert p.inner_text('#memoryStatus')=='After copying, open Notes and paste your story there.',p.inner_text('#memoryStatus')
+    p.click('#manual .close')
     p.evaluate("location.hash='borrow-my-method'");p.evaluate("()=>{navigator.clipboard.writeText=async()=>{throw Error('no')}}")
     p.click('[data-copy=prompt]');assert p.is_visible('#manual') and 'two jobs' in p.input_value('#copyText')
     p.click('#manual .close');assert p.is_hidden('#manual') and p.input_value('#copyText')==''

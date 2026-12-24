@@ -69,7 +69,7 @@ function storyStarter(){
   $('memoryCopy').onclick=async()=>{
     const t=read(),status=$('memoryStatus');
     await copyText(t,'Copy your words into Notes or a message.');
-    if(status.isConnected&&read()===t)status.textContent=$('manual').open?'After copying, open Notes and paste your story there.':'Copied. Open Notes, press and hold, then choose Paste.';
+    if(status.isConnected&&read()===t)status.textContent=$('manual').hasAttribute('open')?'After copying, open Notes and paste your story there.':'Copied. Open Notes, press and hold, then choose Paste.';
   };
   $('memorySave').onclick=()=>{
     saveText(read(),'My-family-story.txt');

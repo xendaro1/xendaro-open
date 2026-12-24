@@ -56,16 +56,21 @@ async function copyText(text,label='Copied. Paste it into your chat.'){
   try {await navigator.clipboard.writeText(text);toast(label);}
   catch {set('copyText',text);openDialog('manual');$('copyText').select();}
 }
-// Safari before 15.4 has no dialog windows. There the text opens in its place on the page,
-// and closing it still does what the window's own close event would do.
+// Safari before 15.4 has no dialog windows. There the text opens in its place on the page. Closing it
+// does what the window's own close event would do, and gives back the focus and the place on the page.
+// The place is kept by itself: Safari does not focus a button that is tapped.
+const cameFrom=new Map();
 function openDialog(id){
   const d=$(id);
   if(d.showModal)return d.showModal();
+  cameFrom.set(d,[document.activeElement,window.scrollY]);
   d.setAttribute('open','');d.scrollIntoView();d.querySelector('button').focus();
 }
 function closeDialog(d){
   if(d.close)return d.close();
   d.removeAttribute('open');if(d.onclose)d.onclose();
+  const [from,y]=cameFrom.get(d);
+  from.focus({preventScroll:true});window.scrollTo(0,y);
 }
 function copyTarget(id){const e=$(id);return copyText(e.value??e.textContent);}
 function saveText(text,name){
@@ -519,6 +524,8 @@ function mount(k){
   states.set(k,{messages,resetters});resetters.forEach(fn=>fn());
 }
 function route(){
+  // Text that stands open in place of a window belongs to the page it was opened on.
+  all('dialog[open]').forEach(d=>{if(!d.close)closeDialog(d);});
   const hash=location.hash.slice(1),[base,slug]=hash.split('/');
   const orig=tools.some(t=>t[0]===base)||['home','tools'].includes(base);
   track=orig?'college':Object.prototype.hasOwnProperty.call(tracks,base)?base:'';

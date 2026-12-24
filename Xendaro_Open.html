@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Learn to use AI through everyday decisions at school, work and home. Practice with examples, check the answers and bring what you choose to ChatGPT or Claude.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'sha256-83NuX8RNDXJ5vuvTw+gUGUQwuXOMH0aZw2OA31XI9HE=' 'sha256-m3pOsXFAxaautpj2Y7A32mRo0iAK2haX9I0Qegf2Ejw=' 'sha256-S6AAVy9YIfrdiOZs+ibPK6pjyiNjKvUYlBHCgA4n3HQ=' 'sha256-+Tb/lmje8UxWCH3ciymncdIWPxmTCyoVfVECKOd8gbA='; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'sha256-83NuX8RNDXJ5vuvTw+gUGUQwuXOMH0aZw2OA31XI9HE=' 'sha256-m3pOsXFAxaautpj2Y7A32mRo0iAK2haX9I0Qegf2Ejw=' 'sha256-FOG6iFAiiySmnHhxr4X//9J7bKIPXppsrVMomyqCw1Q=' 'sha256-RSgQHehCfZ53e7XVo49ysdG5aYgOiBdJ3V7lLbJ7pbQ='; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Xendaro Open · AI for everyday life</title>
 <style>
@@ -698,7 +698,7 @@ function storyStarter(){
   $('memoryCopy').onclick=async()=>{
     const t=read(),status=$('memoryStatus');
     await copyText(t,'Copy your words into Notes or a message.');
-    if(status.isConnected&&read()===t)status.textContent=$('manual').open?'After copying, open Notes and paste your story there.':'Copied. Open Notes, press and hold, then choose Paste.';
+    if(status.isConnected&&read()===t)status.textContent=$('manual').hasAttribute('open')?'After copying, open Notes and paste your story there.':'Copied. Open Notes, press and hold, then choose Paste.';
   };
   $('memorySave').onclick=()=>{
     saveText(read(),'My-family-story.txt');
@@ -928,16 +928,21 @@ async function copyText(text,label='Copied. Paste it into your chat.'){
   try {await navigator.clipboard.writeText(text);toast(label);}
   catch {set('copyText',text);openDialog('manual');$('copyText').select();}
 }
-// Safari before 15.4 has no dialog windows. There the text opens in its place on the page,
-// and closing it still does what the window's own close event would do.
+// Safari before 15.4 has no dialog windows. There the text opens in its place on the page. Closing it
+// does what the window's own close event would do, and gives back the focus and the place on the page.
+// The place is kept by itself: Safari does not focus a button that is tapped.
+const cameFrom=new Map();
 function openDialog(id){
   const d=$(id);
   if(d.showModal)return d.showModal();
+  cameFrom.set(d,[document.activeElement,window.scrollY]);
   d.setAttribute('open','');d.scrollIntoView();d.querySelector('button').focus();
 }
 function closeDialog(d){
   if(d.close)return d.close();
   d.removeAttribute('open');if(d.onclose)d.onclose();
+  const [from,y]=cameFrom.get(d);
+  from.focus({preventScroll:true});window.scrollTo(0,y);
 }
 function copyTarget(id){const e=$(id);return copyText(e.value??e.textContent);}
 function saveText(text,name){
@@ -1391,6 +1396,8 @@ function mount(k){
   states.set(k,{messages,resetters});resetters.forEach(fn=>fn());
 }
 function route(){
+  // Text that stands open in place of a window belongs to the page it was opened on.
+  all('dialog[open]').forEach(d=>{if(!d.close)closeDialog(d);});
   const hash=location.hash.slice(1),[base,slug]=hash.split('/');
   const orig=tools.some(t=>t[0]===base)||['home','tools'].includes(base);
   track=orig?'college':Object.prototype.hasOwnProperty.call(tracks,base)?base:'';
