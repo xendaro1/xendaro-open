@@ -53,7 +53,7 @@ function storyStarter(){
     writing=blank;spark=0;
     $('memoryDemo').hidden=blank;$('storyForm').hidden=!blank;
     sample.forEach((v,i)=>{set('memory'+i,blank?'':v);$('memory'+i).oninput=redraw;});
-    originalChat??=messages.get('keep-the-edit');redraw();
+    if(!originalChat)originalChat=messages.get('keep-the-edit');redraw();
   }
   details.ontoggle=()=>{
     if(!panel.isConnected)return;
@@ -131,7 +131,7 @@ function updateGrad(q,bonus,own){
 function startPitch(){
   const ventures=[
     {name:'Sticker booth',who:'Students want to spot their own water bottles in a crowded rack.',offer:'Weatherproof stickers made for reusable bottles.',test:'Six of ten classmates picked a favorite design. No one has paid.',price:3,cost:1,fee:12,cap:10,ask:'May I test ten stickers at the next school fair?',action:'Count the number sold at $3 and ask which design buyers chose.',claim:'Six classmates chose a design. We still need a sale at $3.'},
-    {name:'Bike wash',who:'Weekend riders want to clean muddy bikes before loading their cars.',offer:'A quick hand wash at a trail event.',test:'Four riders asked about wait times. Nobody booked.',price:8,cost:2,fee:18,cap:5,ask:'Could we use one spot for five trial washes?',action:'Count completed $8 washes and time each one.',claim:'Four people asked about timing. Nobody has booked a wash.'},
+    {name:'Bike wash',who:'Weekend riders want to clean muddy bikes before loading their cars.',offer:'A quick hand wash at a trail event.',test:'Four riders asked about wait times. Nobody booked.',price:8,cost:2,fee:24,cap:5,ask:'Could we use one spot for five trial washes?',action:'Count completed $8 washes and time each one.',claim:'Four people asked about timing. Nobody has booked a wash.'},
     {name:'Study kits',who:'Study groups run out of supplies during review sessions.',offer:'A ready-to-use pack of note cards, pencils and tabs.',test:'A club agreed to show the sample. There are no orders yet.',price:7,cost:3,fee:20,cap:8,ask:'Can we offer eight packs at one review session?',action:'Count $7 sales and ask which supplies ran out first.',claim:'We have a demonstration spot. We still need paying buyers.'}
   ];
   panel(5,'Practice my pitch','Choose a practice business. Answer three judges, then give a 30-second pitch out loud. No mic or account needed.',`
@@ -154,7 +154,7 @@ function startPitch(){
     const math=`Each $${v.price} sale leaves $${unit} after $${v.cost} in supplies. ${n} sales cover the $${v.fee} event fee.`;
     const rounds=[
       ['“How do you know people will pay?”',v.test,['We already have customers.',v.claim,'Everyone who sees it will buy one.'],1,'Interest is a clue. A paid order at your price is stronger evidence.'],
-      ['“When do you break even?”',`Price $${v.price}. Supplies $${v.cost} per sale. Event fee $${v.fee}. Assume no other costs.`,[math,`After ${Math.round(v.fee/v.price)} sales. I divided the $${v.fee} fee by the full $${v.price} price.`,'After the first sale, since the price covers supplies.'],0,`$${v.price} − $${v.cost} = $${unit} left per sale. $${v.fee} ÷ $${unit} = ${n} sales. The next sale earns $${unit}.`],
+      ['“When do you break even?”',`Price $${v.price}. Supplies $${v.cost} per sale. Event fee $${v.fee}. Assume no other costs.`,[math,`After ${Math.ceil(v.fee/v.price)} sales. I used the full selling price.`,'After the first sale, since the price covers supplies.'],0,`$${v.price} − $${v.cost} = $${unit} left per sale. $${v.fee} ÷ $${unit} = ${n} sales. The next sale earns $${unit}.`],
       ['“What do you need from me?”',`Your first test has room for ${v.cap} sales. You have one event.`,['Let’s commit to a full year.','Tell people about it and see what happens.',v.ask+' '+v.action],2,'A small request with a price and a measurement gives the judge a reason to say yes.']
     ];
     $('brief').hidden=round>0;
@@ -165,9 +165,9 @@ function startPitch(){
     choices($('responses'),q[2],answer=>{
       if(picks.length!==round)return;
       picks.push(answer===q[3]);reveal($('responses'),answer,q[3]);
-      $('coach').append(make('p',(picks.at(-1)?'Good call. ':'Try the highlighted answer. ')+q[4],'note'));
+      $('coach').append(make('p',(picks[picks.length-1]?'Good call. ':'Try the highlighted answer. ')+q[4],'note'));
       put('nextQ',round===2?'Build my pitch':'Next judge');$('nextQ').hidden=false;
-      $('nextQ').focus();
+      $('nextQ').scrollIntoView({block:'nearest'});
     });
   }
   function rehearse(v,math,n,unit){

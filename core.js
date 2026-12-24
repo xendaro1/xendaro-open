@@ -22,18 +22,47 @@ const XO = (() => {
     });
     return {data,totals,leads};
   }
-  function mask(text, selected, token) {
-    if(!selected.trim())return text;
-    return text.split(selected).join(token);
+  // A whole email address or US phone number. The pattern uses no lookbehind, which older
+  // Safari cannot read. Each contact is found together with the character in front of it:
+  // group 1 or 4 is that character (or the start of the text), group 2 is punctuation
+  // before an address, and group 3 or 5 is the contact itself. An address can only begin
+  // where no longer address could, and its name part stops at 64 characters, so hiding one
+  // contact never cuts into another and the search time grows in step with the text.
+  const contact=/(^|[^\w.+%'-])([.+%'-]*)(\w[\w.+%'-]{0,63}@[\w-]+(?:\.[\w-]+)*\.[a-zA-Z]{2,})|(^|[^\d+])((?:\+?1[ .-]?)?(?:\(\d{3}\)|\d{3})[ .-]?\d{3}[ .-]?\d{4})(?!\d)/;
+  // Every contact with its position. The search starts again right after each contact,
+  // so one that touches the contact before it is found like one at the start of the text.
+  function contacts(text) {
+    const found=[];
+    for(let from=0,m;(m=contact.exec(text.slice(from)));){
+      const word=m[3]||m[5];
+      from+=m.index+m[0].length;
+      found.push({word,at:from-word.length});
+    }
+    return found;
   }
-  // A whole email address or US phone number. The lookbehinds stop a match from starting
-  // inside a longer address or digit run, so hiding one contact never cuts into another.
-  const contact=()=>/(?<![\w.+%-])\w[\w.+%'-]*@[\w-]+(?:\.[\w-]+)*\.[a-zA-Z]{2,}|(?<![\d+])(?:\+?1[ .-]?)?(?:\(\d{3}\)|\d{3})[ .-]?\d{3}[ .-]?\d{4}(?!\d)/g;
   function suggestions(text) {
-    return [...new Set(text.match(contact())||[])];
+    return [...new Set(contacts(text).map(c=>c.word))];
   }
-  function maskContact(text, word, token) {
-    return text.replace(contact(),m=>m===word?token:m);
+  // Where the chosen words stand. A whole address or number counts only as a contact of its
+  // own, never as a part of a longer one. Any other words count wherever those exact
+  // characters are, unless that would cut into a placeholder that is already in the text.
+  function places(text, selected) {
+    if(!selected.trim())return [];
+    if(contacts(selected).some(c=>c.word===selected))return contacts(text).filter(c=>c.word===selected).map(c=>c.at);
+    const found=[],taken=[...text.matchAll(/\[detail \d+\]/g)].map(m=>[m.index,m.index+m[0].length]);
+    for(let at=text.indexOf(selected);at>=0;){
+      const end=at+selected.length;
+      const whole=taken.every(([a,b])=>end<=a||at>=b||(at<=a&&end>=b));
+      if(whole)found.push(at);
+      at=text.indexOf(selected,whole?end:at+1);
+    }
+    return found;
+  }
+  const matches=(text,selected)=>places(text,selected).length;
+  function mask(text, selected, token) {
+    let out='',from=0;
+    for(const at of places(text,selected)){out+=text.slice(from,at)+token;from=at+selected.length;}
+    return out+text.slice(from);
   }
   function excerpts(text, phrase) {
     const q=phrase.trim();
@@ -96,6 +125,6 @@ const XO = (() => {
   function assess(questions,picks) {
     return questions.reduce((total,q,i)=>total+Number(q.best===picks[i]),0);
   }
-  return {money,dollars,compare,mask,maskContact,suggestions,excerpts,note,rule,interview,pairs,assess};
+  return {money,dollars,compare,mask,matches,suggestions,excerpts,note,rule,interview,pairs,assess};
 })();
 if (typeof module!=='undefined') module.exports=XO;

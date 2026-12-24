@@ -147,6 +147,40 @@ test('the optional AI message link leaves the message box in the tab order',()=>
     if(!ready)assert.equal(dest.getAttribute('tabindex'),'-1');
   }
 });
+test('answered choices stay focusable and ignore further presses',()=>{
+  // A disabled button drops keyboard focus to the page body. aria-disabled keeps the reader's place.
+  const ctx=sandbox('college');
+  vm.runInContext(slice(source('app.js'),'function choices(','let resetters='),ctx);
+  const node=element();let presses=0;
+  ctx.choices(node,['a','b','c'],got=>{presses++;ctx.reveal(node,got,1);});
+  for(const b of node.children)b.classList={add(name){b.className=name;}};
+  node.children[0].onclick();
+  assert.equal(presses,1);
+  assert.deepEqual(node.children.map(b=>b.className),['miss','right',undefined]);
+  for(const b of node.children){
+    assert.equal(b.getAttribute('aria-disabled'),'true');
+    assert.ok(!b.disabled,'a disabled button cannot keep focus');
+  }
+  for(const b of node.children)b.onclick();
+  assert.equal(presses,1);
+  for(const f of ['style.css','Xendaro_Open.html'])assert.match(source(f),/button:disabled,button\[aria-disabled=true\]\{/,f);
+});
+test('the wrong break-even answer is the count its own slip leads to',()=>{
+  // It says "I used the full selling price". Dividing the fee by that price has to give the number it names.
+  const ctx=sandbox('teens');let labels,answer;
+  Object.assign(ctx,{put:(id,text)=>{ctx.$(id).textContent=text;},show:()=>{},reveal:()=>{},choices:(node,given,done)=>{labels=given;answer=done;}});
+  vm.runInContext(slice(source('coaching.js'),'function startPitch(','function schoolLab('),ctx);
+  ctx.startPitch();
+  assert.equal(ctx.$('ventures').children.length,3);
+  for(const business of ctx.$('ventures').children){
+    business.onclick();answer(1);ctx.$('nextQ').onclick();
+    const [price,cost,fee]=ctx.$('given').textContent.match(/\d+/g).map(Number);
+    const right=fee/(price-cost),slip=Math.ceil(fee/price);
+    assert.ok(Number.isInteger(right)&&slip!==right,business.textContent);
+    assert.match(labels[0],new RegExp(`\\b${right} sales cover`),business.textContent);
+    assert.equal(labels[1],`After ${slip} sales. I used the full selling price.`,business.textContent);
+  }
+});
 test('every dialog is labelled by its own heading',()=>{
   for(const f of ['index.html','Xendaro_Open.html']){
     const dialogs=[...source(f).matchAll(/<dialog\b([^>]*)>([\s\S]*?)<\/dialog>/g)];
@@ -161,26 +195,85 @@ test('every dialog is labelled by its own heading',()=>{
 test('suggested contacts are masked only as whole contacts',()=>{
   let text="jo@example.org and bo.jo@example.org, 305-555-0117 and 1-305-555-0117; o'brien@example.org",seq=1;
   for(let left=xo.suggestions(text);left.length;left=xo.suggestions(text)){
-    const next=xo.maskContact(text,left[0],'[detail '+seq+++']');
+    const next=xo.mask(text,left[0],'[detail '+seq+++']');
     assert.notEqual(next,text);text=next;
   }
   assert.equal(text,'[detail 1] and [detail 2], [detail 3] and [detail 4]; [detail 5]');
+});
+test('words typed by hand never cut into a placeholder or into a longer contact',()=>{
+  // A word that is also in a placeholder: the placeholder stays whole, and the count says what will change.
+  assert.equal(xo.mask('[detail 1] wrote a detail','detail','[detail 2]'),'[detail 1] wrote a [detail 2]');
+  assert.equal(xo.matches('[detail 1] wrote a detail','detail'),1);
+  assert.equal(xo.matches('[detail 12] and [detail 1]','1'),0);
+  assert.equal(xo.matches('Call [detail 1] today','l 1] to'),0);
+  // Chosen words that hold a whole placeholder can still be hidden together with it.
+  assert.equal(xo.mask('Jordan [detail 1] Lee, then [detail 1] Lee','Jordan [detail 1] Lee','[detail 2]'),'[detail 2], then [detail 1] Lee');
+  // A whole address or number counts only where it stands as a contact of its own.
+  const two='jo@example.org and bo.jo@example.org, jo@example.org';
+  assert.equal(xo.mask(two,'jo@example.org','[detail 1]'),'[detail 1] and bo.jo@example.org, [detail 1]');
+  assert.equal(xo.matches(two,'jo@example.org'),2);
+  assert.equal(xo.matches('bo.jo@example.org','jo@example.org'),0);
+  assert.equal(xo.mask('Call 352-555-0142 or 1352-555-01427','352-555-0142','[detail 1]'),'Call [detail 1] or 1352-555-01427');
+  // Anything else is still replaced wherever those exact characters stand, part of a word included.
+  assert.equal(xo.mask('Ann, Annie and ann','Ann','[detail 1]'),'[detail 1], [detail 1]ie and ann');
+  assert.equal(xo.mask('Room 555-0142','555-0142','$&'),'Room $&');
+  for(const nothing of ['','  '])assert.deepEqual([xo.matches('a  b',nothing),xo.mask('a  b',nothing,'X')],[0,'a  b']);
 });
 test('contact suggestions find unformatted numbers and skip longer digit runs',()=>{
   assert.deepEqual(xo.suggestions('Call 3055550117 or (305) 555-0117'),['3055550117','(305) 555-0117']);
   assert.deepEqual(xo.suggestions('Account 9912345-555-0142, card 4111-1111-1111-1111'),[]);
   assert.deepEqual(xo.suggestions("Mail 'jo@example.org' or o'brien@example.org."),['jo@example.org',"o'brien@example.org"]);
-  assert.equal(xo.maskContact('x jo@example.org $1','jo@example.org','$&'),'x $& $1');
+  assert.equal(xo.mask('x jo@example.org $1','jo@example.org','$&'),'x $& $1');
 });
 test('every contact is suggested, not only the first twelve',()=>{
   const text=Array.from({length:15},(_,i)=>`u${i}@example.org`).join(' ');
   assert.equal(xo.suggestions(text).length,15);
 });
-test('contact suggestions stay fast on long pasted text',()=>{
-  for(const text of ["'a".repeat(4000),'a@'.repeat(4000),'1-'.repeat(4000),'a.'.repeat(4000)+'@']){
-    const t=process.hrtime.bigint();xo.suggestions(text);
+test('contact suggestions stay fast on text ten times the size the box accepts',()=>{
+  // The excerpt box stops at 8,000 characters. At ten times that, a search whose cost grows
+  // with the square of the length takes seconds; one that grows in step stays near a millisecond.
+  const inputs=["'a".repeat(40000),'a@'.repeat(40000),'1-'.repeat(40000),'a.'.repeat(40000)+'@','a'.repeat(80000),
+    '-'.repeat(80000),' -'.repeat(40000),'a@'+'b.'.repeat(40000)+'1',('a@'+'b.'.repeat(30)+' ').repeat(1200),
+    Array.from({length:8000},(_,i)=>'u'+i+'@ex.co').join(' '),'jo@ex.co'.repeat(10000)];
+  for(const text of inputs){
+    const t=process.hrtime.bigint();xo.suggestions(text);xo.mask(text,'jo@example.org','[detail 1]');
     assert.ok(Number(process.hrtime.bigint()-t)/1e6<200,text.slice(0,6));
   }
+});
+test('no script needs regular-expression lookbehind, which older Safari cannot read',()=>{
+  // One pattern the browser cannot parse stops the whole file from loading.
+  for(const f of ['core.js','app.js','coaching.js','paths.js','Xendaro_Open.html'])assert.ok(!/\(\?<[=!]/.test(source(f)),f);
+});
+test('no script calls what Safari 14 does not have without asking first',()=>{
+  for(const f of ['core.js','app.js','coaching.js','paths.js','Xendaro_Open.html']){
+    assert.doesNotMatch(source(f),/Object\.hasOwn|\.at\(|\?\?=|\|\|=|&&=|structuredClone|\.findLast|\.toSorted/,f);
+  }
+  // A window opens and closes through the two helpers, which do without dialog support.
+  const app=source('app.js');
+  assert.equal(app.match(/\.showModal\(\)/g).length,1);
+  assert.equal(app.match(/\.close\(\)/g).length,1);
+  assert.doesNotMatch(source('coaching.js'),/showModal|\.close\(\)/);
+  assert.match(source('style.css'),/dialog:not\(\[open\]\)\{display:none\}/);
+  // A selector an older browser cannot read takes its whole rule with it, so it stands alone.
+  for(const rule of source('style.css').match(/[^{}]*:has\([^{}]*\{/g)||[])assert.ok(!rule.includes(','),rule);
+});
+test('the help line for a browser that cannot run the page goes only when the page has started',()=>{
+  const page=source('index.html'),app=source('app.js').trim();
+  assert.match(page,/<p id="help" class="note">[^<]*JavaScript[^<]*<a href="https:\/\/github\.com\/xendaro1\/xendaro-open">/);
+  assert.ok(app.endsWith("route();\n$('help').hidden=true;"),'the last thing the page does at the start');
+});
+test('an address is suggested without the punctuation in front of it',()=>{
+  assert.deepEqual(xo.suggestions('Email:-jo@example.org or ...bo@example.org or .al@example.org'),['jo@example.org','bo@example.org','al@example.org']);
+  assert.deepEqual(xo.suggestions('-jo@example.org\n-bo@example.org\n+ al@example.org'),['jo@example.org','bo@example.org','al@example.org']);
+  assert.equal(xo.mask('Email:-jo@example.org or ...bo.jo@example.org','jo@example.org','[detail 1]'),'Email:-[detail 1] or ...bo.jo@example.org');
+  assert.equal(xo.mask('Call:305-555-0117 or 1-305-555-0117','305-555-0117','[detail 1]'),'Call:[detail 1] or 1-305-555-0117');
+});
+test('a contact that touches the one before it is still found',()=>{
+  const text="jo@example.org(305) 555-0117, bo@example.org3055550118, o'brien@example.org'al@example.org";
+  assert.deepEqual(xo.suggestions(text),['jo@example.org','(305) 555-0117','bo@example.org','3055550118',"o'brien@example.org",'al@example.org']);
+  assert.equal(xo.mask(text,'(305) 555-0117','[detail 1]'),"jo@example.org[detail 1], bo@example.org3055550118, o'brien@example.org'al@example.org");
+  assert.equal(xo.mask(text,'al@example.org','[detail 1]'),"jo@example.org(305) 555-0117, bo@example.org3055550118, o'brien@example.org'[detail 1]");
+  assert.deepEqual(xo.suggestions('30555501173055550118'),[]);
 });
 test('page, styles and portable build load nothing remote',()=>{
   const apis=/\b(fetch|XMLHttpRequest|sendBeacon|WebSocket|EventSource|localStorage|sessionStorage|indexedDB|getUserMedia|MediaRecorder|geolocation|document\.cookie)\b/;
@@ -192,16 +285,25 @@ test('page, styles and portable build load nothing remote',()=>{
     assert.doesNotMatch(text,/<(?:iframe|form|embed|object|base)\b/i,f);
   }
 });
-test('the content security policy allows no outbound connections',()=>{
+test('the content security policy allows no outbound connections and only the page\'s own scripts',()=>{
+  const {createHash}=require('node:crypto');
   for(const f of ['index.html','Xendaro_Open.html']){
-    const metas=[...source(f).matchAll(/<meta http-equiv="Content-Security-Policy" content="([^"]*)">/g)];
+    const text=source(f);
+    const metas=[...text.matchAll(/<meta http-equiv="Content-Security-Policy" content="([^"]*)">/g)];
     assert.equal(metas.length,1,f);
     const csp=metas[0][1];
     assert.match(csp,/^default-src 'none';/);
     assert.doesNotMatch(csp,/connect-src|frame-src|worker-src|https?:|\/\/|\*/);
-    for(const part of csp.split(';').map(s=>s.trim()).filter(Boolean)){
-      const [name,...values]=part.split(/\s+/);
+    const rules=new Map(csp.split(';').map(part=>part.trim().split(/\s+/)).filter(([name])=>name).map(([name,...values])=>[name,values]));
+    // The page loads its scripts as files. The single file carries them, and each is allowed by its hash alone.
+    const inline=[...text.matchAll(/<script>([^]*?)<\/script>/g)].map(m=>"'sha256-"+createHash('sha256').update(m[1]).digest('base64')+"'");
+    assert.equal(inline.length,f==='index.html'?0:4,f);
+    assert.deepEqual(rules.get('script-src'),f==='index.html'?["'self'"]:inline,f);
+    assert.doesNotMatch(text,/<[^>]+\son[a-z]+\s*=/i,f+' has an inline handler, which the policy would block');
+    rules.delete('script-src');
+    for(const [name,values] of rules){
       for(const v of values)assert.ok(["'none'","'self'","'unsafe-inline'",'data:'].includes(v),f+' '+name+' '+v);
+      if(values.includes("'unsafe-inline'"))assert.equal(name,'style-src');
       if(values.includes('data:'))assert.equal(name,'img-src');
     }
   }

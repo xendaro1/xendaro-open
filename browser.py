@@ -1,10 +1,15 @@
 """Test the offline GitHub edition. Install Python Playwright and its Chromium first."""
 import os, re, sys
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from threading import Thread
 from playwright.sync_api import sync_playwright
+from live_check import look
 root=Path(__file__).resolve().parent
 app=Path(sys.argv[1]).resolve() if len(sys.argv)>1 else root/'index.html'
 slugs=['borrow-my-method','before-you-paste','show-me-where','pick-up-here','keep-the-edit','rehearsal-mode','one-change']
+start="""Object.defineProperty(navigator,'clipboard',{value:{writeText:async s=>{window.copied=s}}});
+document.addEventListener('securitypolicyviolation',e=>setTimeout(()=>{throw Error('blocked by the policy of the page: '+e.violatedDirective+' '+e.blockedURI)}))"""
 with sync_playwright() as pw:
     b=pw.chromium.launch(executable_path=os.getenv('CHROMIUM') or None,args=['--disable-gpu'])
     p=b.new_page()
@@ -12,7 +17,7 @@ with sync_playwright() as pw:
     issues=[]
     p.on('pageerror',lambda e:issues.append(str(e)))
     p.on('request',lambda r:issues.append(r.url) if r.url.startswith('http') else None)
-    p.add_init_script("""Object.defineProperty(navigator,'clipboard',{value:{writeText:async s=>{window.copied=s}}})""")
+    p.add_init_script(start)
     p.goto(app.as_uri())
     assert not issues,issues
     def route(key):
@@ -57,6 +62,39 @@ with sync_playwright() as pw:
     p.click('#undo');assert p.is_hidden('#ready')
     p.fill('#raw','<img src=x onerror="alert(1)">')
     assert not p.locator('#clean img').count()
+    # An address behind punctuation is offered, and hiding it leaves the longer address alone.
+    p.fill('#raw','Email:-jo@example.org or ...bo.jo@example.org')
+    assert p.locator('#suggest button').all_inner_texts()==['Hide jo@example.org','Hide bo.jo@example.org']
+    p.locator('#suggest button').first.click()
+    assert re.fullmatch(r'Email:-\[detail \d+\] or \.\.\.bo\.jo@example\.org',p.input_value('#raw')),p.input_value('#raw')
+    # The same address typed by hand counts only where it stands alone, and a placeholder stays whole.
+    p.fill('#raw','jo@example.org and bo.jo@example.org gave a detail');p.fill('#find','jo@example.org')
+    assert p.inner_text('#hide')=='Replace 1 match'
+    p.click('#hide')
+    assert re.fullmatch(r'\[detail \d+\] and bo\.jo@example\.org gave a detail',p.input_value('#raw')),p.input_value('#raw')
+    p.fill('#find','jo@example.org');assert p.is_disabled('#hide')
+    p.fill('#find','detail');assert p.inner_text('#hide')=='Replace 1 match'
+    p.click('#hide')
+    assert re.fullmatch(r'\[detail \d+\] and bo\.jo@example\.org gave a \[detail \d+\]',p.input_value('#raw')),p.input_value('#raw')
+    # A long contact list shows twelve suggestions, says how many more there are and opens on request.
+    people=lambda a,b:['Hide u%d@example.org'%i for i in range(a,b)]
+    p.fill('#raw',' '.join(w[5:] for w in people(0,30)))
+    assert p.locator('#suggest button').all_inner_texts()==people(0,12)+['Show all 30']
+    assert '18 more contacts found' in p.inner_text('#suggest')
+    assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    shot('suggest-more.png')
+    p.locator('#suggest button').first.click()
+    assert p.locator('#suggest button').all_inner_texts()==people(1,13)+['Show all 29']
+    p.get_by_role('button',name='Show all 29',exact=True).click()
+    assert p.locator('#suggest button').all_inner_texts()==people(1,30) and 'more contact' not in p.inner_text('#suggest')
+    assert p.evaluate('document.activeElement.textContent')=='Hide u13@example.org'
+    p.locator('#suggest button').first.click()
+    assert p.locator('#suggest button').all_inner_texts()==people(2,30)
+    p.fill('#raw',' '.join(w[5:] for w in people(0,13)))
+    assert p.locator('#suggest button').all_inner_texts()==people(0,12)+['Show all 13']
+    assert '1 more contact found' in p.inner_text('#suggest')
+    p.locator('#suggest button').first.click()
+    assert p.locator('#suggest button').all_inner_texts()==people(1,13) and 'more contact' not in p.inner_text('#suggest')
     route(slugs[2])
     assert p.locator('mark').count()==1
     p.select_option('#call','2')
@@ -240,13 +278,46 @@ with sync_playwright() as pw:
     p.click('#toPath');p.click('#track a[href="#start"]');p.wait_for_selector('#welcome')
     assert not issues,issues
     print('Guides, coaching, copy isolation, navigation, comparisons and cross-path reset passed.')
+    # Keyboard: answering keeps focus on the chosen button, a second press does nothing and Tab reaches the next step.
+    for key,box,step in [('teens/show-me-where','#lab2','Try the next step'),('rehearsal-mode','#responses','Next question'),('one-change','#answers','Change one fact')]:
+        visit(key)
+        assert not p.locator(box+' .right').count(),key
+        p.locator(box+' .choice').first.focus();p.keyboard.press('Enter')
+        assert p.locator(box+' .right').count()==1,key
+        # Chromium drops focus from a disabled button on the next frame, so wait for two before looking.
+        p.evaluate('()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)))')
+        assert p.evaluate("box=>document.activeElement===document.querySelector(box+' .choice')",box),(key,p.evaluate('document.activeElement.tagName'))
+        assert p.evaluate("box=>[...document.querySelectorAll(box+' .choice')].every(b=>b.getAttribute('aria-disabled')==='true'&&!b.disabled)",box),key
+        notes=p.locator('#page-'+key.split('/')[-1]+' .note:visible').count()
+        p.keyboard.press('Enter');p.keyboard.press('Space')
+        assert notes==p.locator('#page-'+key.split('/')[-1]+' .note:visible').count() and p.locator(box+' .right').count()==1,key
+        for _ in range(p.locator(box+' .choice').count()):p.keyboard.press('Tab')
+        assert p.evaluate('document.activeElement.textContent')==step,(key,p.evaluate('document.activeElement.textContent'))
+    p.click('#wipe');p.click('#confirm')
+    # Screen readers: the totals table is not a live region. One short status line follows a pause in typing.
+    visit('borrow-my-method')
+    assert p.get_attribute('#totals','aria-live') is None and p.get_attribute('#totals','role') is None
+    assert not p.locator('[aria-live] table, [role=status] table').count()
+    assert p.text_content('#totalsSaid')=='Year one · A by $1,160. Year two · B by $1,840.'
+    p.evaluate("""()=>{window.said=[];const e=document.getElementById('totalsSaid');
+      new MutationObserver(()=>window.said.push(e.textContent)).observe(e,{childList:true,characterData:true,subtree:true})}""")
+    p.locator('#p00').press('Control+a');p.locator('#p00').press_sequentially('70000')
+    assert 'A by $10,160' in p.inner_text('#totals')
+    p.wait_for_function('()=>window.said.length>0');p.wait_for_timeout(900)
+    assert p.evaluate('window.said')==['Year one · A by $10,160. Year two · A by $7,160.'],p.evaluate('window.said')
+    p.uncheck('#include')
+    assert p.evaluate('window.said')[1:]==['Year one · A by $7,160. Year two · A by $7,160.'],p.evaluate('window.said')
+    p.fill('#p00','');p.wait_for_function('()=>window.said.length>2')
+    assert p.evaluate('window.said[2]').startswith('Enter a positive annual base')
+    p.click('#wipe');p.click('#confirm');p.wait_for_timeout(900)
+    assert p.text_content('#totalsSaid')=='Year one · A by $1,160. Year two · B by $1,840.'
     # Real entry links with independent tabs for three fresh visitors.
     for persona in ['retirement/keep-the-edit','borrow-my-method','teens/rehearsal-mode']:
         p=b.new_page(viewport={'width':390,'height':844})
         p.set_default_timeout(5000)
         p.on('pageerror',lambda e:issues.append(str(e)))
         p.on('request',lambda r:issues.append(r.url) if r.url.startswith('http') else None)
-        p.add_init_script("""Object.defineProperty(navigator,'clipboard',{value:{writeText:async s=>{window.copied=s}}})""")
+        p.add_init_script(start)
         p.goto(app.as_uri()+'#'+persona)
         assert not issues,issues
         p.locator('.privacyOpen:visible').first.click();p.wait_for_selector('#privacy');assert p.get_by_role('dialog',name='Privacy & age limits',exact=True).is_visible()
@@ -286,17 +357,14 @@ with sync_playwright() as pw:
             shot('student-start.png')
             for judge in range(3):
                 p.locator('#responses button').first.focus();p.keyboard.press('Enter');p.wait_for_timeout(200)
-                assert p.evaluate('document.activeElement.id')=='nextQ',(judge,p.evaluate('document.activeElement.tagName'))
+                assert p.evaluate("document.activeElement===document.querySelector('#responses button')"),judge
+                for _ in range(3):p.keyboard.press('Tab')
+                assert p.evaluate('document.activeElement.id')=='nextQ',(judge,p.evaluate('document.activeElement.outerHTML'))
                 p.keyboard.press('Enter')
             assert p.is_visible('#pitchCard');p.click('#restart')
-            for j,fee in enumerate([12,18,20]):
+            for j,fee in enumerate([12,24,20]):
                 p.locator('#ventures button').nth(j).click()
                 for i in [1,0,2]:
-                    if i==0:
-                        price,cost,event=map(int,re.findall(r'\$(\d+)',p.inner_text('#given')))
-                        wrong=p.locator('#responses button').nth(1).inner_text()
-                        shown=int(re.search(r'After (\d+) sales',wrong).group(1))
-                        assert event==fee and shown==round(fee/price) and shown!=fee//(price-cost) and f'divided the ${fee} fee by the full ${price} price' in wrong,wrong
                     p.locator('#responses button').nth(i if j!=1 else 1).click()
                     p.click('#nextQ')
                 assert '$'+str(fee) in p.inner_text('#pitchCard')
@@ -311,5 +379,75 @@ with sync_playwright() as pw:
         assert not issues,issues
         print('Fresh visitor flow passed',persona)
         p.close()
+    # The page's policy is in force: a script nobody put in the page does not run.
+    p=b.new_page();p.goto(app.as_uri())
+    p.evaluate("()=>{const e=document.createElement('script');e.textContent='window.injected=1';document.body.append(e)}")
+    assert p.evaluate('window.injected')is None
+    p.wait_for_timeout(3200);assert p.is_hidden('#help')
+    p.close()
+    # A browser about as old as Safari 14: every path still opens, the pitch gives feedback and the windows open and close.
+    p=b.new_page(viewport={'width':390,'height':844});p.set_default_timeout(5000)
+    p.on('pageerror',lambda e:issues.append(str(e)))
+    p.add_init_script(start+""";delete Object.hasOwn;delete Array.prototype.at;delete String.prototype.at;delete window.structuredClone;
+      for(const f of ['showModal','show','close'])delete HTMLDialogElement.prototype[f]""")
+    p.goto(app.as_uri())
+    for key in ['retirement','retirement/before-you-paste','teens/rehearsal-mode','together','borrow-my-method']:
+        p.evaluate('s=>location.hash=s',key)
+        assert p.is_hidden('#welcome') and p.locator('h1:visible').count()==1,key
+    p.evaluate("location.hash='teens/rehearsal-mode'")
+    p.locator('#responses button').first.click();assert p.is_visible('#nextQ')
+    p.locator('.privacyOpen:visible').first.click();assert p.is_visible('#privacy')
+    assert p.evaluate("document.activeElement.closest('dialog').id")=='privacy'
+    p.click('#privacy .close');assert p.is_hidden('#privacy')
+    p.evaluate("location.hash='borrow-my-method'");p.evaluate("()=>{navigator.clipboard.writeText=async()=>{throw Error('no')}}")
+    p.click('[data-copy=prompt]');assert p.is_visible('#manual') and 'two jobs' in p.input_value('#copyText')
+    p.click('#manual .close');assert p.is_hidden('#manual') and p.input_value('#copyText')==''
+    assert not issues,issues
+    p.close()
+    # A browser the page cannot start in says so in place of doing nothing, and only after a moment.
+    p=b.new_page(viewport={'width':390,'height':844})
+    p.add_init_script('delete Element.prototype.before')
+    p.goto(app.as_uri())
+    assert p.is_hidden('#help')
+    p.wait_for_selector('#help',state='visible',timeout=6000)
+    shot('help-line.png')
+    assert 'up-to-date browser' in p.inner_text('#help')
+    p.close()
+    # It holds no place on the page while it waits: nothing jumps when the page starts as it should.
+    p=b.new_page(viewport={'width':390,'height':844})
+    p.add_init_script('delete Element.prototype.before')
+    p.goto(app.as_uri())
+    assert p.evaluate("(e=>e.offsetHeight+parseFloat(getComputedStyle(e).marginTop)+parseFloat(getComputedStyle(e).marginBottom))(document.getElementById('help'))")==0
+    p.close()
+    # And so does one that starts and then cannot open an activity.
+    p=b.new_page(viewport={'width':390,'height':844});p.set_default_timeout(5000)
+    p.add_init_script('delete Element.prototype.replaceChildren')
+    p.goto(app.as_uri());assert p.is_hidden('#help')
+    p.evaluate("location.hash='retirement/before-you-paste'")
+    p.wait_for_selector('#help',state='visible',timeout=1000)
+    p.close()
+    print('Page policy, an older browser and a failed start checked')
+    # The check of the hosted page is quiet about the page itself and names what a host adds, by name only.
+    class Host(SimpleHTTPRequestHandler):
+        adds=False
+        def __init__(self,*a):super().__init__(*a,directory=str(root))
+        def log_message(self,*a):pass
+        def do_GET(self):
+            if self.path!='/':return super().do_GET()
+            page=app.read_text(encoding='utf-8')
+            if Host.adds:page=page.replace('</body>','<script src="/build.py"></script></body>')
+            self.send_response(200);self.send_header('content-type','text/html; charset=utf-8')
+            if Host.adds:self.send_header('set-cookie','visitor=a1b2c3; Max-Age=86400; HttpOnly')
+            self.end_headers();self.wfile.write(page.encode())
+    server=ThreadingHTTPServer(('127.0.0.1',0),Host);Thread(target=server.serve_forever,daemon=True).start()
+    address=f'http://127.0.0.1:{server.server_port}/'
+    lines,problems=look(address,b,300)
+    assert not problems and len(lines)==9,lines
+    Host.adds=True
+    lines,problems=look(address,b,300)
+    assert any('visitor for 127.0.0.1' in x for x in problems) and any(x.startswith('Scripts that are not') and 'build.py' in x for x in problems),problems
+    assert 'a1b2c3' not in str(lines)
+    server.shutdown()
+    print('The check of the hosted page checked')
     b.close()
 
