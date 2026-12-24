@@ -384,12 +384,19 @@ with sync_playwright() as pw:
     p.add_init_script(start+""";delete Object.hasOwn;delete Array.prototype.at;delete String.prototype.at;delete window.structuredClone;
       for(const f of Object.getOwnPropertyNames(HTMLDialogElement.prototype))if(f!=='constructor')delete HTMLDialogElement.prototype[f]""")
     p.goto(app.as_uri())
-    every=p.evaluate("Object.keys(tracks).flatMap(k=>[k,...tools.map((_,i)=>playUrl(k,i).slice(1))])")
-    assert len(set(every))==48,every
-    for key in every:
-        visit(key)
-        assert p.is_hidden('#welcome') and p.is_hidden('#help') and p.locator('h1:visible').count()==1,key
-        if '/' in key or key in slugs:assert p.is_visible('#work'),key
+    # The walk runs inside the page: 48 addresses in one call.
+    walked=p.evaluate("""async()=>{
+      const seen=[];
+      for(const k of Object.keys(tracks))for(const key of [k,...tools.map((_,i)=>playUrl(k,i).slice(1))]){
+        await new Promise(done=>{addEventListener('hashchange',done,{once:true});location.hash=key});
+        const shown=id=>!!document.getElementById(id).offsetParent;
+        seen.push([key,[...document.querySelectorAll('h1')].filter(e=>e.offsetParent).length,shown('welcome'),shown('help'),shown('work')]);
+      }
+      return seen}""")
+    assert len({w[0] for w in walked})==48,walked
+    for key,titles,start_page,help_line,work in walked:
+        assert titles==1 and not start_page and not help_line and work==(key not in keys),(key,titles,start_page,help_line,work)
+    assert not issues,issues
     p.evaluate("location.hash='teens/rehearsal-mode'")
     p.locator('#responses button').first.click();assert p.is_visible('#nextQ')
     p.locator('.privacyOpen:visible').first.click();assert p.is_visible('#privacy')
