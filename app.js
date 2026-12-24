@@ -69,12 +69,15 @@ function group(name,opts){
 function choices(node,opts,action){
   node.replaceChildren();
   opts.forEach((v,i)=>{
-    const b=make('button',v,'choice');b.onclick=()=>action(i);node.append(b);
+    const b=make('button',v,'choice');
+    b.onclick=()=>{if(b.getAttribute('aria-disabled')!=='true')action(i);};
+    node.append(b);
   });
 }
 function reveal(node,got,key){
   [...node.children].forEach((e,i)=>{
-    e.disabled=true;
+    // A disabled button would drop keyboard focus to the page. aria-disabled keeps focus on the answer; choices() ignores the press.
+    e.setAttribute('aria-disabled','true');
     if(i===key){e.classList.add('right');e.textContent='Best fit · '+e.textContent;}
     else if(i===got){e.classList.add('miss');e.textContent='Your choice · '+e.textContent;}
   });

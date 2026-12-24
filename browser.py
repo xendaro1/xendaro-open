@@ -250,6 +250,22 @@ with sync_playwright() as pw:
     p.click('#toPath');p.click('#track a[href="#start"]');p.wait_for_selector('#welcome')
     assert not issues,issues
     print('Guides, coaching, copy isolation, navigation, comparisons and cross-path reset passed.')
+    # Keyboard: answering keeps focus on the chosen button, a second press does nothing and Tab reaches the next step.
+    for key,box,step in [('teens/show-me-where','#lab2','Try the next step'),('rehearsal-mode','#responses','Next question'),('one-change','#answers','Change one fact')]:
+        visit(key)
+        assert not p.locator(box+' .right').count(),key
+        p.locator(box+' .choice').first.focus();p.keyboard.press('Enter')
+        assert p.locator(box+' .right').count()==1,key
+        # Chromium drops focus from a disabled button on the next frame, so wait for two before looking.
+        p.evaluate('()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)))')
+        assert p.evaluate("box=>document.activeElement===document.querySelector(box+' .choice')",box),(key,p.evaluate('document.activeElement.tagName'))
+        assert p.evaluate("box=>[...document.querySelectorAll(box+' .choice')].every(b=>b.getAttribute('aria-disabled')==='true'&&!b.disabled)",box),key
+        notes=p.locator('#page-'+key.split('/')[-1]+' .note:visible').count()
+        p.keyboard.press('Enter');p.keyboard.press('Space')
+        assert notes==p.locator('#page-'+key.split('/')[-1]+' .note:visible').count() and p.locator(box+' .right').count()==1,key
+        for _ in range(p.locator(box+' .choice').count()):p.keyboard.press('Tab')
+        assert p.evaluate('document.activeElement.textContent')==step,(key,p.evaluate('document.activeElement.textContent'))
+    p.click('#wipe');p.click('#confirm')
     # Real entry links with independent tabs for three fresh visitors.
     for persona in ['retirement/keep-the-edit','borrow-my-method','teens/rehearsal-mode']:
         p=b.new_page(viewport={'width':390,'height':844})

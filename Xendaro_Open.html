@@ -15,7 +15,7 @@ body{margin:0;color:var(--ink);background:#fafbff;font:1.04rem/1.53 -apple-syste
 .page{max-width:1160px;margin:auto;padding:0 34px}
 a,button{color:inherit;cursor:pointer;text-decoration:none;font:inherit}
 button{background:transparent;border:0;padding:0;text-align:left}
-button:disabled{opacity:.6;cursor:default}
+button:disabled,button[aria-disabled=true]{opacity:.6;cursor:default}
 a:hover,.link:hover,summary:hover{text-decoration:underline;text-underline-offset:4px}
 header,footer,.brand,.nav,.row,.crumbs,.titlebar{display:flex;align-items:center;justify-content:space-between;gap:14px}
 header{padding:19px 0;border-bottom:1px solid var(--border)}
@@ -920,12 +920,15 @@ function group(name,opts){
 function choices(node,opts,action){
   node.replaceChildren();
   opts.forEach((v,i)=>{
-    const b=make('button',v,'choice');b.onclick=()=>action(i);node.append(b);
+    const b=make('button',v,'choice');
+    b.onclick=()=>{if(b.getAttribute('aria-disabled')!=='true')action(i);};
+    node.append(b);
   });
 }
 function reveal(node,got,key){
   [...node.children].forEach((e,i)=>{
-    e.disabled=true;
+    // A disabled button would drop keyboard focus to the page. aria-disabled keeps focus on the answer; choices() ignores the press.
+    e.setAttribute('aria-disabled','true');
     if(i===key){e.classList.add('right');e.textContent='Best fit · '+e.textContent;}
     else if(i===got){e.classList.add('miss');e.textContent='Your choice · '+e.textContent;}
   });

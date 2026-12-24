@@ -147,6 +147,24 @@ test('the optional AI message link leaves the message box in the tab order',()=>
     if(!ready)assert.equal(dest.getAttribute('tabindex'),'-1');
   }
 });
+test('answered choices stay focusable and ignore further presses',()=>{
+  // A disabled button drops keyboard focus to the page body. aria-disabled keeps the reader's place.
+  const ctx=sandbox('college');
+  vm.runInContext(slice(source('app.js'),'function choices(','let resetters='),ctx);
+  const node=element();let presses=0;
+  ctx.choices(node,['a','b','c'],got=>{presses++;ctx.reveal(node,got,1);});
+  for(const b of node.children)b.classList={add(name){b.className=name;}};
+  node.children[0].onclick();
+  assert.equal(presses,1);
+  assert.deepEqual(node.children.map(b=>b.className),['miss','right',undefined]);
+  for(const b of node.children){
+    assert.equal(b.getAttribute('aria-disabled'),'true');
+    assert.ok(!b.disabled,'a disabled button cannot keep focus');
+  }
+  for(const b of node.children)b.onclick();
+  assert.equal(presses,1);
+  for(const f of ['style.css','Xendaro_Open.html'])assert.match(source(f),/button:disabled,button\[aria-disabled=true\]\{/,f);
+});
 test('every dialog is labelled by its own heading',()=>{
   for(const f of ['index.html','Xendaro_Open.html']){
     const dialogs=[...source(f).matchAll(/<dialog\b([^>]*)>([\s\S]*?)<\/dialog>/g)];
