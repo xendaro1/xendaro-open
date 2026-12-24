@@ -278,12 +278,21 @@ test('a contact that touches the one before it is still found',()=>{
 test('page, styles and portable build load nothing remote',()=>{
   const apis=/\b(fetch|XMLHttpRequest|sendBeacon|WebSocket|EventSource|localStorage|sessionStorage|indexedDB|getUserMedia|MediaRecorder|geolocation|document\.cookie)\b/;
   for(const f of ['style.css','index.html','Xendaro_Open.html']){
-    const text=source(f);
+    const text=unhashed(source(f));
     assert.doesNotMatch(text,apis,f);
     assert.doesNotMatch(text,/@import|\burl\(\s*["']?\s*(?:[a-z]+:)?\/\//,f);
     assert.doesNotMatch(text,/<(?!a\b)[a-z]+\b[^>]*\s(?:src|href|srcset|poster|data)\s*=\s*["']?\s*(?:[a-z]+:)?\/\//i,f);
     assert.doesNotMatch(text,/<(?:iframe|form|embed|object|base)\b/i,f);
   }
+});
+// The single file names its scripts by their hashes. A hash is any run of letters, digits, + and /, so a rebuild
+// can put // or a whole word in it by chance. A check that looks for text in a page leaves the hashes out.
+const unhashed=text=>text.replace(/'sha256-[\w+/]{43}='/g,"'sha256'");
+const outbound=csp=>/connect-src|frame-src|worker-src|https?:|\/\/|\*/.test(unhashed(csp));
+test('a script hash that holds two slashes is not taken for an address',()=>{
+  const hash=`'sha256-${'FOG6iFAiiySmnHhxr4X//9J7'.padEnd(43,'a')}='`;
+  assert.ok(!outbound(`script-src ${hash};`));
+  for(const bad of ['//a.example','https://a.example','*',"'sha256-//a.example'"])assert.ok(outbound(`script-src ${hash} ${bad};`),bad);
 });
 test('the content security policy allows no outbound connections and only the page\'s own scripts',()=>{
   const {createHash}=require('node:crypto');
@@ -293,7 +302,7 @@ test('the content security policy allows no outbound connections and only the pa
     assert.equal(metas.length,1,f);
     const csp=metas[0][1];
     assert.match(csp,/^default-src 'none';/);
-    assert.doesNotMatch(csp,/connect-src|frame-src|worker-src|https?:|\/\/|\*/);
+    assert.ok(!outbound(csp),f+' '+csp);
     const rules=new Map(csp.split(';').map(part=>part.trim().split(/\s+/)).filter(([name])=>name).map(([name,...values])=>[name,values]));
     // The page loads its scripts as files. The single file carries them, and each is allowed by its hash alone.
     const inline=[...text.matchAll(/<script>([^]*?)<\/script>/g)].map(m=>"'sha256-"+createHash('sha256').update(m[1]).digest('base64')+"'");
