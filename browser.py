@@ -62,6 +62,25 @@ with sync_playwright() as pw:
     assert p.locator('#suggest button').all_inner_texts()==['Hide jo@example.org','Hide bo.jo@example.org']
     p.locator('#suggest button').first.click()
     assert re.fullmatch(r'Email:-\[detail \d+\] or \.\.\.bo\.jo@example\.org',p.input_value('#raw')),p.input_value('#raw')
+    # A long contact list shows twelve suggestions, says how many more there are and opens on request.
+    people=lambda a,b:['Hide u%d@example.org'%i for i in range(a,b)]
+    p.fill('#raw',' '.join(w[5:] for w in people(0,30)))
+    assert p.locator('#suggest button').all_inner_texts()==people(0,12)+['Show all 30']
+    assert '18 more contacts found' in p.inner_text('#suggest')
+    assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    shot('suggest-more.png')
+    p.locator('#suggest button').first.click()
+    assert p.locator('#suggest button').all_inner_texts()==people(1,13)+['Show all 29']
+    p.get_by_role('button',name='Show all 29',exact=True).click()
+    assert p.locator('#suggest button').all_inner_texts()==people(1,30) and 'more contact' not in p.inner_text('#suggest')
+    assert p.evaluate('document.activeElement.textContent')=='Hide u13@example.org'
+    p.locator('#suggest button').first.click()
+    assert p.locator('#suggest button').all_inner_texts()==people(2,30)
+    p.fill('#raw',' '.join(w[5:] for w in people(0,13)))
+    assert p.locator('#suggest button').all_inner_texts()==people(0,12)+['Show all 13']
+    assert '1 more contact found' in p.inner_text('#suggest')
+    p.locator('#suggest button').first.click()
+    assert p.locator('#suggest button').all_inner_texts()==people(1,13) and 'more contact' not in p.inner_text('#suggest')
     route(slugs[2])
     assert p.locator('mark').count()==1
     p.select_option('#call','2')

@@ -75,7 +75,7 @@ summary{cursor:pointer;font-weight:650;min-height:36px}
 details .btn,.sheet p+.row,.sheet .note+.btn,.sheet textarea+.btn,.sheet select+.btn,dialog .row,dialog textarea+.btn{margin-top:13px}
 .pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:20em;overflow:auto}
 mark{background:var(--peach);color:var(--ink);padding:1px 0}
-#suggest button{font-size:.94rem;overflow-wrap:anywhere;max-width:100%}
+#suggest button{font-size:.94rem;overflow-wrap:anywhere;max-width:100%}#suggest p{margin:0}
 #toast:not(:empty){position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:white;border-radius:10px;box-shadow:0 2px 20px #10194d44;max-width:90%;width:max-content;padding:14px 22px;pointer-events:none}
 dialog{color:var(--ink);width:min(95%,500px);border:none;padding:26px;border-radius:18px}
 dialog::backdrop{background:#131f4f77}
