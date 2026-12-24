@@ -608,8 +608,12 @@ $('work').querySelector('.games').id='play';
 showIndex();
 all('.privacyOpen').forEach(b=>b.onclick=()=>openDialog('privacy'));
 window.addEventListener('hashchange',route);
-// The line of help is on the page until the page has started. A later failure brings it back, so a
-// browser that cannot go on says so in place of doing nothing.
-window.addEventListener('error',()=>{$('help').className='note now';$('help').hidden=false;});
+// The line of help is on the page until the page has started. A later failure brings it back, into view and
+// announced, so a browser that cannot go on says so in place of doing nothing. It moves the page only once.
+window.addEventListener('error',()=>{
+  const help=$('help');help.className='note now';
+  if(!help.hidden)return;
+  help.setAttribute('role','alert');help.hidden=false;help.scrollIntoView({block:'nearest'});
+});
 route();
 $('help').hidden=true;

@@ -438,6 +438,18 @@ with sync_playwright() as pw:
     p.evaluate("location.hash='retirement/before-you-paste'")
     p.wait_for_selector('#help',state='visible',timeout=1000)
     p.close()
+    # A control that fails further down brings the line into view and is announced, once: a second failure moves nothing.
+    p=b.new_page(viewport={'width':390,'height':844});p.set_default_timeout(5000)
+    p.goto(app.as_uri());p.evaluate("location.hash='borrow-my-method'");p.wait_for_selector('#include')
+    assert p.get_attribute('#help','role') is None
+    p.evaluate('()=>{delete Element.prototype.replaceChildren}')
+    p.click('#include');p.wait_for_selector('#help',state='visible',timeout=1000)
+    seen=p.evaluate("()=>{const r=document.getElementById('help').getBoundingClientRect();return [r.top,r.bottom,innerHeight]}")
+    assert -1<=seen[0] and seen[1]<=seen[2]+1,seen
+    assert p.get_attribute('#help','role')=='alert'
+    p.evaluate("document.getElementById('include').scrollIntoView()");place=p.evaluate('scrollY');assert place>200
+    p.evaluate("document.getElementById('include').click()");p.wait_for_timeout(100);assert p.evaluate('scrollY')==place
+    p.close()
     print('Page policy, an older browser and a failed start checked')
     # The check of the hosted page is quiet about the page itself and names what a host adds, by name only.
     class Host(SimpleHTTPRequestHandler):
