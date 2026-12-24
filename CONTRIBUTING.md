@@ -20,6 +20,7 @@ Start with a task someone might ask a friend for help with. What would you check
 - app.js contains each interactive tool, routing, explicit clipboard actions and text downloads.
 - The seven Markdown guides each offer an activity you can try on a phone.
 - build.py combines these sources for offline use. Edit the source files first.
+- live_check.py compares the hosted page with this folder. Its own test is at the end of browser.py.
 - Run build.py again after every change and every merge. Xendaro_Open.html allows its scripts by their hashes, so one that has changed since the last build does not run.
 
 Use fictional data in issues. For a problem that could expose a private detail, do not post the sensitive example. Describe the affected feature and reproduce it with placeholders.

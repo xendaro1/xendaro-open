@@ -1,7 +1,10 @@
 """Test the offline GitHub edition. Install Python Playwright and its Chromium first."""
 import os, re, sys
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from threading import Thread
 from playwright.sync_api import sync_playwright
+from live_check import look
 root=Path(__file__).resolve().parent
 app=Path(sys.argv[1]).resolve() if len(sys.argv)>1 else root/'index.html'
 slugs=['borrow-my-method','before-you-paste','show-me-where','pick-up-here','keep-the-edit','rehearsal-mode','one-change']
@@ -403,5 +406,27 @@ with sync_playwright() as pw:
     p.wait_for_selector('#help',state='visible',timeout=1000)
     p.close()
     print('Page policy, an older browser and a failed start checked')
+    # The check of the hosted page is quiet about the page itself and names what a host adds, by name only.
+    class Host(SimpleHTTPRequestHandler):
+        adds=False
+        def __init__(self,*a):super().__init__(*a,directory=str(root))
+        def log_message(self,*a):pass
+        def do_GET(self):
+            if self.path!='/':return super().do_GET()
+            page=app.read_text(encoding='utf-8')
+            if Host.adds:page=page.replace('</body>','<script src="/build.py"></script></body>')
+            self.send_response(200);self.send_header('content-type','text/html; charset=utf-8')
+            if Host.adds:self.send_header('set-cookie','visitor=a1b2c3; Max-Age=86400; HttpOnly')
+            self.end_headers();self.wfile.write(page.encode())
+    server=ThreadingHTTPServer(('127.0.0.1',0),Host);Thread(target=server.serve_forever,daemon=True).start()
+    address=f'http://127.0.0.1:{server.server_port}/'
+    lines,problems=look(address,b,300)
+    assert not problems and len(lines)==9,lines
+    Host.adds=True
+    lines,problems=look(address,b,300)
+    assert any('visitor for 127.0.0.1' in x for x in problems) and any(x.startswith('Scripts that are not') and 'build.py' in x for x in problems),problems
+    assert 'a1b2c3' not in str(lines)
+    server.shutdown()
+    print('The check of the hosted page checked')
     b.close()
 
