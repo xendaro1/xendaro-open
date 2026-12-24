@@ -1,9 +1,9 @@
 """Test the offline GitHub edition. Install Python Playwright and its Chromium first."""
-import os, re, sys
+import os, re, sys, time
 sys.dont_write_bytecode=True
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from threading import Thread
+from threading import Thread, Timer
 from playwright.sync_api import sync_playwright
 from live_check import look
 root=Path(__file__).resolve().parent
@@ -491,9 +491,14 @@ with sync_playwright() as pw:
         def __init__(self,*a):super().__init__(*a,directory=str(root))
         def log_message(self,*a):pass
         def do_GET(self):
+            if self.path=='/more.slow.js':return time.sleep(2)
+            if self.path=='/more.never.html':return time.sleep(60)
+            if self.path=='/more.half.css':
+                self.send_response(200);self.send_header('content-type','text/css');self.send_header('content-length','99999');self.end_headers()
+                self.wfile.write(b'p{}');self.wfile.flush();return time.sleep(60)
             if self.path.startswith('/more.'):
                 body=Host.files[self.path.split('?')[0]].encode();self.send_response(200)
-                self.send_header('content-type','text/html' if 'html' in self.path else 'text/javascript');self.end_headers()
+                self.send_header('content-type','text/html' if '.html' in self.path else 'text/css' if '.css' in self.path else 'text/javascript');self.end_headers()
                 return self.wfile.write(body)
             if self.path=='/style.css' and Host.adds:
                 self.send_response(200);self.send_header('content-type','text/css');self.end_headers();return self.wfile.write(b'body{}')
@@ -529,6 +534,16 @@ with sync_playwright() as pw:
     Host.extra=f'<script src="http://{there}/more.js"></script>'
     lines,problems=look(address,b,300)
     assert line('Hosts called')=='none' and there in line('Hosts asked for'),lines
+    # So are a frame, a call, a message and a socket, which the browser stops before it makes a request of them. A script
+    # beside the page runs only where the policy names a place, as in index.html; the single file names each script.
+    own_policy=app.name=='index.html'
+    Host.files={'/more.js':f"fetch('http://{there}/?visitor=a1b2c3').catch(()=>0);navigator.sendBeacon('http://localhost:{other.server_port}/','x');"
+        f"try{{new WebSocket('ws://{socket}/')}}catch{{}}"}
+    Host.extra=f'<iframe src="http://localhost:{third.server_port}/?visitor=a1b2c3"></iframe><script src="/more.js"></script>'
+    lines,problems=look(address,b,300)
+    assert line('Hosts called')=='none' and 'a1b2c3' not in str(lines),lines
+    stopped=[f'localhost:{third.server_port}']+([there,socket,f'localhost:{other.server_port}'] if own_policy else [f'127.0.0.1:{server.server_port}'])
+    assert line('Hosts asked for').split(', ')==sorted(stopped),lines
     # Without that policy: a script that takes itself away, a worker, a frame that keeps something, one that goes
     # again, one with no address, a socket and a message on leaving are all seen, and no value is shown.
     Host.adds='free';Host.files={
@@ -546,6 +561,70 @@ with sync_playwright() as pw:
     assert '/more.gone.html' in line('Other frames') and '/more.frame.html' in line('Other frames') and 'opened no address' in line('Other frames'),lines
     assert 'one without a name' in line('Cookies the server'),lines
     assert not any(value in str(lines) for value in ['a1b2c3','d4e5f6']),lines
+    # What was there for a moment only is still named: a frame of another site with a script and a style sheet, one that
+    # goes before its script has come, one that moves to a second address, and a worker that is ended. Their text can no
+    # longer be read then, and that does not end the check.
+    Host.files={
+        '/more.js':"const w=new Worker('/more.worker.js');w.onmessage=()=>w.terminate();"
+            f"const f=document.createElement('iframe');f.src='http://localhost:{other.server_port}/more.gone.html';f.onload=()=>f.remove();document.body.append(f);"
+            f"const g=document.createElement('iframe');g.src='http://localhost:{other.server_port}/more.short.html';addEventListener('message',()=>g.remove());document.body.append(g);"
+            f"const h=document.createElement('iframe');h.src='http://localhost:{other.server_port}/more.first.html';h.onload=()=>{{h.onload=null;h.src='/more.second.html'}};document.body.append(h)",
+        '/more.short.html':'<script async src="/more.slow.js"></script><script>setTimeout(()=>parent.postMessage(1,"*"),200)</script>',
+        '/more.first.html':'first','/more.second.html':'second','/more.worker.js':'postMessage(1)','/more.in.js':'1','/more.in.css':'p{}',
+        '/more.gone.html':'<link rel="stylesheet" href="/more.in.css"><script src="/more.in.js"></script>'}
+    # A name and password written into an address are values and stay out of the list.
+    Host.extra=f'<script src="/more.js"></script><script src="http://visitor:a1b2c3@{there}/more.in.js"></script>'
+    lines,problems=look(address,b,300)
+    assert f'http://{there}/more.in.js' in line('Scripts that are not') and 'a1b2c3' not in str(lines),lines
+    gone=f'http://localhost:{other.server_port}/more.'
+    assert gone+'in.js' in line('Scripts that are not') and '/more.worker.js' in line('Scripts that are not'),lines
+    assert gone+'slow.js' in line('Scripts that are not') and gone+'in.css' in line('Style sheets'),lines
+    assert all(gone+f in line('Other frames') for f in ['gone.html','short.html','first.html']) and '/more.second.html' in line('Other frames'),lines
+    # A message on leaving is seen also when the script asks document.hidden, waits for beforeunload, or stands in a
+    # frame. (A page on the web gets no unload in this browser any more.)
+    Host.files={
+        '/more.js':f"document.addEventListener('visibilitychange',()=>document.hidden&&navigator.sendBeacon('http://localhost:{third.server_port}/','x'));"
+            f"addEventListener('beforeunload',()=>navigator.sendBeacon('http://localhost:{server.server_port}/','x'))",
+        '/more.frame.html':f"<script>addEventListener('pagehide',()=>document.hidden&&navigator.sendBeacon('http://{socket}/','x'))</script>"}
+    Host.extra=f'<script src="/more.js"></script><iframe src="http://localhost:{other.server_port}/more.frame.html"></iframe>'
+    lines,problems=look(address,b,300)
+    assert line('Hosts called').split(', ')==sorted([socket]+[f'localhost:{s.server_port}' for s in (server,other,third)]),lines
+    # A frame that has opened nothing yet, because it waits far below the screen or for a server that does not answer,
+    # has nothing to ask. The list comes all the same, with the message on leaving of the frame beside it. A check that
+    # waits for ever would never fail here, so it is stopped after three minutes.
+    late=Timer(180,lambda:(print('The check of the hosted page waits for ever and gives no list',flush=True),os._exit(1)))
+    late.daemon=True;late.start()
+    Host.files['/more.js']=f"addEventListener('load',()=>{{const f=document.createElement('iframe');f.src='http://{there}/more.never.html';document.body.append(f)}})"
+    Host.extra+='<div style="height:99999px"></div><iframe loading="lazy" src="/more.frame.html"></iframe>'
+    lines,problems=look(address,b,300)
+    assert line('Hosts called').split(', ')==sorted([there,socket,f'localhost:{other.server_port}']),lines
+    assert 'opened no address' in line('Other frames') and '/more.frame.html' in line('Other frames'),lines
+    # Nor does the end of a style sheet come when its frame is taken away while the sheet is still arriving, and one that
+    # is still arriving when the list is made is named too.
+    Host.files={'/more.js':f"const f=document.createElement('iframe');f.src='http://localhost:{other.server_port}/more.frame.html';addEventListener('message',()=>f.remove());document.body.append(f);"
+            "addEventListener('load',()=>{const l=document.createElement('link');l.rel='stylesheet';l.href='/more.half.css';document.body.append(l)})",
+        '/more.frame.html':'<script>setTimeout(()=>parent.postMessage(1,"*"),900)</script>x<link rel="stylesheet" href="/more.half.css">'}
+    Host.extra='<script src="/more.js"></script>'
+    lines,problems=look(address,b,300)
+    assert all(f'http://{h}/more.half.css (its end was not seen)' in line('Style sheets') for h in (f'localhost:{other.server_port}',f'127.0.0.1:{server.server_port}')),lines
+    # A frame that has opened one page and now waits for a server that is silent does not answer either.
+    Host.files={'/more.js':f"addEventListener('load',()=>setTimeout(()=>document.querySelector('iframe').src='http://{there}/more.never.html',200))",
+        '/more.frame.html':'x'}
+    Host.extra=f'<iframe src="http://localhost:{other.server_port}/more.frame.html"></iframe><script src="/more.js"></script>'
+    lines,problems=look(address,b,300)
+    assert '/more.frame.html' in line('Other frames'),lines
+    assert line('Kept in')==f'something not known, in a frame from localhost:{other.server_port} that gave no answer',lines
+    # One without an address can hold a script all the same, which keeps something and sends its message on leaving.
+    Host.files={'/more.js':f"const d=document.querySelector('iframe').contentDocument;d.open();d.write(`<script>sessionStorage.setItem('seen','a1b2c3');addEventListener('pagehide',()=>navigator.sendBeacon('http://{socket}/','x'))<\\/script>`);d.close()"}
+    Host.extra='<iframe src="javascript:false"></iframe><script src="/more.js"></script>'
+    lines,problems=look(address,b,300)
+    assert line('Hosts called')==socket,lines
+    assert 'sessionStorage seen' in line('Kept in') and 'a1b2c3' not in str(lines),lines
+    # A frame that never comes keeps the page from finishing. The list says so, and names the rest as it stands.
+    Host.extra=f'<iframe src="http://{there}/more.never.html"></iframe>'
+    lines,problems=look(address,b,300,3000)
+    assert problems[0].startswith('The page did not finish loading in 3 seconds') and line('Hosts called')==there,lines
+    late.cancel()
     for s in (server,other,third):s.shutdown()
     print('The check of the hosted page checked')
     b.close()
