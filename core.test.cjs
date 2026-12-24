@@ -219,6 +219,35 @@ test('words typed by hand never cut into a placeholder or into a longer contact'
   assert.equal(xo.mask('Room 555-0142','555-0142','$&'),'Room $&');
   for(const nothing of ['','  '])assert.deepEqual([xo.matches('a  b',nothing),xo.mask('a  b',nothing,'X')],[0,'a  b']);
 });
+test('an extra space or comma in the chosen words does not cut into a longer contact',()=>{
+  for(const [text,word,count,result] of [
+    ['Team: bo.jo@example.org and jo@example.org are on it','jo@example.org ',1,'Team: bo.jo@example.org and Xare on it'],
+    ['Ask mo.ann@school.org, or ann@school.org, today','ann@school.org,',1,'Ask mo.ann@school.org, or X today'],
+    ['Write jo@example.org.uk or jo@example.org',' jo@example.org',1,'Write jo@example.org.uk orX'],
+    ['Call 1-305-555-0117 now, or 305-555-0117 now','305-555-0117 now',1,'Call 1-305-555-0117 now, or X'],
+    ['bo.jo@example.org or al@example.org','jo@example.org or al@example.org',0,'bo.jo@example.org or al@example.org'],
+    ['Only jo@example.org here','jo@example.org ',1,'Only Xhere'],
+    ['jo@example.org, al@example.org; jo@example.org, al@example.org.uk','jo@example.org, al@example.org',1,'X; jo@example.org, al@example.org.uk'],
+  ])assert.deepEqual([xo.matches(text,word),xo.mask(text,word,'X')],[count,result],JSON.stringify([text,word]));
+});
+test('chosen words that stay in a longer address or number are counted, and choosing all of it hides it',()=>{
+  for(const [text,word,count,left,all] of [
+    ['Fax 0305-555-0117 now','305-555-0117',0,1,'0305-555-0117'],
+    ['Fax +305-555-0117','305-555-0117',0,1,'+305-555-0117'],
+    ['Call +1 305-555-0117 now','305-555-0117',0,1,'+1 305-555-0117'],
+    ['Call 1352-555-01427','352-555-0142',0,1,'1352-555-01427'],
+    ['Write to jo@example.org.Please reply','jo@example.org',0,1,'jo@example.org.Please'],
+    ['305-555-0117 or 1-305-555-0117','305-555-0117',1,1,'1-305-555-0117'],
+    ['bo.jo@example.org and jo@example.org are','jo@example.org ',1,1,'bo.jo@example.org '],
+  ]){
+    assert.deepEqual([xo.matches(text,word),xo.left(text,word)],[count,left],JSON.stringify([text,word]));
+    // What the page counts as left is still counted once the other matches are hidden.
+    assert.equal(xo.left(xo.mask(text,word,'[detail 1]'),word),left,text);
+    assert.deepEqual([xo.matches(text,all),xo.left(text,all)],[1,0],all);
+  }
+  // Nothing is left of words that are simply hidden, are not there, or stand only in a placeholder.
+  for(const [text,word] of [['Ann, Annie','Ann'],['Ann','Bo'],['[detail 1]','detail'],['a',' '],['a','']])assert.equal(xo.left(text,word),0,word);
+});
 test('contact suggestions find unformatted numbers and skip longer digit runs',()=>{
   assert.deepEqual(xo.suggestions('Call 3055550117 or (305) 555-0117'),['3055550117','(305) 555-0117']);
   assert.deepEqual(xo.suggestions('Account 9912345-555-0142, card 4111-1111-1111-1111'),[]);

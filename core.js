@@ -43,25 +43,29 @@ const XO = (() => {
   function suggestions(text) {
     return [...new Set(contacts(text).map(c=>c.word))];
   }
-  // Where the chosen words stand. A whole address or number counts only as a contact of its
-  // own, never as a part of a longer one. Any other words count wherever those exact
-  // characters are, unless that would cut into a placeholder that is already in the text.
+  // Where the chosen words stand. A whole address or number among them must be a contact of its
+  // own at that place in the text, never a part of a longer one: those places are only counted,
+  // in longer, so that the page can say so. Any other words count wherever those exact characters
+  // are, unless that would cut into a placeholder that is already in the text.
   function places(text, selected) {
-    if(!selected.trim())return [];
-    if(contacts(selected).some(c=>c.word===selected))return contacts(text).filter(c=>c.word===selected).map(c=>c.at);
-    const found=[],taken=[...text.matchAll(/\[detail \d+\]/g)].map(m=>[m.index,m.index+m[0].length]);
+    const found=[];let longer=0;
+    if(!selected.trim())return {found,longer};
+    const taken=[...text.matchAll(/\[detail \d+\]/g)].map(m=>[m.index,m.index+m[0].length]);
+    const held=contacts(selected),own=new Map(held.length?contacts(text).map(c=>[c.at,c.word]):[]);
     for(let at=text.indexOf(selected);at>=0;){
       const end=at+selected.length;
-      const whole=taken.every(([a,b])=>end<=a||at>=b||(at<=a&&end>=b));
-      if(whole)found.push(at);
+      const clear=taken.every(([a,b])=>end<=a||at>=b||(at<=a&&end>=b));
+      const whole=clear&&held.every(c=>own.get(at+c.at)===c.word);
+      if(whole)found.push(at);else if(clear)longer++;
       at=text.indexOf(selected,whole?end:at+1);
     }
-    return found;
+    return {found,longer};
   }
-  const matches=(text,selected)=>places(text,selected).length;
+  const matches=(text,selected)=>places(text,selected).found.length;
+  const left=(text,selected)=>places(text,selected).longer;
   function mask(text, selected, token) {
     let out='',from=0;
-    for(const at of places(text,selected)){out+=text.slice(from,at)+token;from=at+selected.length;}
+    for(const at of places(text,selected).found){out+=text.slice(from,at)+token;from=at+selected.length;}
     return out+text.slice(from);
   }
   function excerpts(text, phrase) {
@@ -125,6 +129,6 @@ const XO = (() => {
   function assess(questions,picks) {
     return questions.reduce((total,q,i)=>total+Number(q.best===picks[i]),0);
   }
-  return {money,dollars,compare,mask,matches,suggestions,excerpts,note,rule,interview,pairs,assess};
+  return {money,dollars,compare,mask,matches,left,suggestions,excerpts,note,rule,interview,pairs,assess};
 })();
 if (typeof module!=='undefined') module.exports=XO;

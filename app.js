@@ -154,6 +154,7 @@ function startMask(){
   <div id="suggest" class="row"></div>
   <label>Exact words to replace<input id="find" autocomplete="off" spellcheck="false" placeholder="Select a name or type it here"></label>
   <div class="row"><button id="hide" class="btn ghost">Replace matches</button><button id="undo" class="link">Undo</button></div>
+  <p class="small" id="stays" role="status"></p>
   <p class="note pre" id="clean"></p>
   <label class="tick"><input type="checkbox" id="review">I checked the remaining details and want to use this text.</label>
   <button id="cleanCopy" class="link">Copy just the reviewed excerpt</button></div>`);
@@ -182,9 +183,13 @@ function startMask(){
     'Review the excerpt and tick the checkbox above to create the message.');
     hits();
   }
+  // Says beside the button what a press will not hide, though those exact words are in the text.
   function hits(){
-    const n=XO.matches(val('raw'),val('find'));
+    const body=val('raw'),word=val('find'),n=XO.matches(body,word);
     $('hide').disabled=!n;put('hide',n?'Replace '+n+' match'+(n===1?'':'es'):'Replace matches');
+    const line=XO.left(body,word)?(n?'These words are also':'These words are only')+' part of a longer address or number, so choose all of it to hide it.'
+      :!n&&word.trim()&&body.includes(word)?'These words are part of a placeholder, which stays as it is.':'';
+    if($('stays').textContent!==line)put('stays',line);
   }
   function hide(word){
     const body=val('raw');while(body.includes('[detail '+seq+']'))seq++;
@@ -192,7 +197,8 @@ function startMask(){
     if(next.length>8000)return toast('Try a shorter passage or a longer phrase.');
     if(next===body)return;
     undo.push(body);if(undo.length>20)undo.shift();seq++;
-    set('raw',next);set('find','');$('review').checked=false;render();
+    // The words stay in the field while a longer address or number still shows them, and the line beside the button says why.
+    set('raw',next);set('find',XO.left(next,word)?word:'');$('review').checked=false;render();
   }
   function init(demo){
     seq=1;undo=[];every=false;$('review').checked=false;

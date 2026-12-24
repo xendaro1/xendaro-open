@@ -72,7 +72,21 @@ with sync_playwright() as pw:
     assert p.inner_text('#hide')=='Replace 1 match'
     p.click('#hide')
     assert re.fullmatch(r'\[detail \d+\] and bo\.jo@example\.org gave a detail',p.input_value('#raw')),p.input_value('#raw')
-    p.fill('#find','jo@example.org');assert p.is_disabled('#hide')
+    # What a press cannot hide is said beside the button, before the press and after it.
+    alone='These words are only part of a longer address or number, so choose all of it to hide it.'
+    assert p.is_disabled('#hide') and p.input_value('#find')=='jo@example.org' and p.inner_text('#stays')==alone,p.inner_text('#stays')
+    p.fill('#find','bo.jo@example.org');assert p.inner_text('#hide')=='Replace 1 match' and p.inner_text('#stays')==''
+    p.fill('#raw','Fax 0305-555-0117 now');assert p.inner_text('#stays')==''
+    p.fill('#find','305-555-0117');assert p.is_disabled('#hide') and p.inner_text('#stays')==alone
+    p.fill('#find','0305-555-0117');assert p.is_enabled('#hide') and p.inner_text('#stays')==''
+    p.fill('#raw','Team: bo.jo@example.org and jo@example.org are on it');p.fill('#find','jo@example.org ')
+    assert p.inner_text('#hide')=='Replace 1 match' and p.inner_text('#stays')==alone.replace('only','also')
+    p.click('#hide');assert re.fullmatch(r'Team: bo\.jo@example\.org and \[detail \d+\]are on it',p.input_value('#raw')),p.input_value('#raw')
+    assert p.inner_text('#stays')==alone
+    shot('stays.png')
+    p.click('#undo');assert p.inner_text('#stays')=='' and p.input_value('#find')==''
+    p.fill('#raw','[detail 1] and bo.jo@example.org gave a detail')
+    p.fill('#find','detail 1');assert p.is_disabled('#hide') and 'part of a placeholder' in p.inner_text('#stays')
     p.fill('#find','detail');assert p.inner_text('#hide')=='Replace 1 match'
     p.click('#hide')
     assert re.fullmatch(r'\[detail \d+\] and bo\.jo@example\.org gave a \[detail \d+\]',p.input_value('#raw')),p.input_value('#raw')
