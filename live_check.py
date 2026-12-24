@@ -25,9 +25,11 @@ kept="""async()=>{
   await ask('service worker',async()=>navigator.serviceWorker?(await navigator.serviceWorker.getRegistrations()).map(r=>r.scope):[]);
   return found}"""
 # Some scripts send a last message when the reader leaves. A call from a page that has really gone cannot be
-# seen from here, so the page is told that the reader leaves while it is still open.
+# seen from here, so the page and its frames are told that the reader leaves while they are still open.
 leave="""()=>{Object.defineProperty(document,'visibilityState',{value:'hidden',configurable:true});
-  document.dispatchEvent(new Event('visibilitychange',{bubbles:true}));dispatchEvent(new Event('pagehide'))}"""
+  Object.defineProperty(document,'hidden',{value:true,configurable:true});
+  document.dispatchEvent(new Event('visibilitychange',{bubbles:true}));
+  for(const name of ['beforeunload','pagehide','unload'])dispatchEvent(new Event(name))}"""
 def mark(text):return sha256(text.replace('\r\n','\n').strip().encode()).hexdigest()
 def host(address):return urlsplit(address).netloc
 def place(address):
@@ -59,7 +61,10 @@ def look(address,browser,wait=1500):
     page.wait_for_timeout(wait)
     for route in [f'{p}/{s}' for p in paths for s in slugs]+['']:
         page.evaluate('s=>location.hash=s',route);page.wait_for_timeout(wait//50)
-    page.evaluate(leave);page.wait_for_timeout(wait)
+    for frame in page.frames:
+        try:frame.evaluate(leave)
+        except Error:pass # it went by itself
+    page.wait_for_timeout(wait)
     home=host(page.url)
     ours={mark((root/f).read_text(encoding='utf-8')):f for f in own+['style.css']}
     # Every script that arrived counts, also one that has left the page again or runs in a worker.

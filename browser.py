@@ -540,6 +540,15 @@ with sync_playwright() as pw:
     assert gone+'in.js' in line('Scripts that are not') and '/more.worker.js' in line('Scripts that are not'),lines
     assert gone+'slow.js' in line('Scripts that are not') and gone+'in.css' in line('Style sheets'),lines
     assert all(gone+f in line('Other frames') for f in ['gone.html','short.html','first.html']) and '/more.second.html' in line('Other frames'),lines
+    # A message on leaving is seen also when the script asks document.hidden, waits for beforeunload, or stands in a
+    # frame. (A page on the web gets no unload in this browser any more.)
+    Host.files={
+        '/more.js':f"document.addEventListener('visibilitychange',()=>document.hidden&&navigator.sendBeacon('http://localhost:{third.server_port}/','x'));"
+            f"addEventListener('beforeunload',()=>navigator.sendBeacon('http://localhost:{server.server_port}/','x'))",
+        '/more.frame.html':f"<script>addEventListener('pagehide',()=>document.hidden&&navigator.sendBeacon('http://{socket}/','x'))</script>"}
+    Host.extra=f'<script src="/more.js"></script><iframe src="http://localhost:{other.server_port}/more.frame.html"></iframe>'
+    lines,problems=look(address,b,300)
+    assert line('Hosts called').split(', ')==sorted([socket]+[f'localhost:{s.server_port}' for s in (server,other,third)]),lines
     for s in (server,other,third):s.shutdown()
     print('The check of the hosted page checked')
     b.close()
