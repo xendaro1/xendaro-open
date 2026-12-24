@@ -67,6 +67,7 @@ def look(address,browser,wait=1500):
     for route in [f'{p}/{s}' for p in paths for s in slugs]+['']:
         page.evaluate('s=>location.hash=s',route);page.wait_for_timeout(wait//50)
     for frame in page.frames:
+        if not frame.url:continue # it has opened nothing yet: nobody hears the message, and the answer never comes
         try:frame.evaluate(leave)
         except Error:pass # it went by itself
     page.wait_for_timeout(wait)

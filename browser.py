@@ -3,7 +3,7 @@ import os, re, sys, time
 sys.dont_write_bytecode=True
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from threading import Thread
+from threading import Thread, Timer
 from playwright.sync_api import sync_playwright
 from live_check import look
 root=Path(__file__).resolve().parent
@@ -468,6 +468,7 @@ with sync_playwright() as pw:
         def log_message(self,*a):pass
         def do_GET(self):
             if self.path=='/more.slow.js':return time.sleep(2)
+            if self.path=='/more.never.html':return time.sleep(60)
             if self.path.startswith('/more.'):
                 body=Host.files[self.path.split('?')[0]].encode();self.send_response(200)
                 self.send_header('content-type','text/html' if '.html' in self.path else 'text/css' if '.css' in self.path else 'text/javascript');self.end_headers()
@@ -561,6 +562,17 @@ with sync_playwright() as pw:
     Host.extra=f'<script src="/more.js"></script><iframe src="http://localhost:{other.server_port}/more.frame.html"></iframe>'
     lines,problems=look(address,b,300)
     assert line('Hosts called').split(', ')==sorted([socket]+[f'localhost:{s.server_port}' for s in (server,other,third)]),lines
+    # A frame that has opened nothing yet, because it waits far below the screen or for a server that does not answer,
+    # has nothing to ask. The list comes all the same, with the message on leaving of the frame beside it. A check that
+    # waits for ever would never fail here, so it is stopped after three minutes.
+    late=Timer(180,lambda:(print('The check of the hosted page waits for ever and gives no list',flush=True),os._exit(1)))
+    late.daemon=True;late.start()
+    Host.files['/more.js']=f"addEventListener('load',()=>{{const f=document.createElement('iframe');f.src='http://{there}/more.never.html';document.body.append(f)}})"
+    Host.extra+='<div style="height:99999px"></div><iframe loading="lazy" src="/more.frame.html"></iframe>'
+    lines,problems=look(address,b,300)
+    assert line('Hosts called').split(', ')==sorted([there,socket,f'localhost:{other.server_port}']),lines
+    assert 'opened no address' in line('Other frames') and '/more.frame.html' in line('Other frames'),lines
+    late.cancel()
     for s in (server,other,third):s.shutdown()
     print('The check of the hosted page checked')
     b.close()
