@@ -54,7 +54,18 @@ function toast(text){
 async function copyText(text,label='Copied. Paste it into your chat.'){
   if(!text.trim())return;
   try {await navigator.clipboard.writeText(text);toast(label);}
-  catch {set('copyText',text);$('manual').showModal();$('copyText').select();}
+  catch {set('copyText',text);openDialog('manual');$('copyText').select();}
+}
+// Safari before 15.4 has no dialog windows. There the text opens in its place on the page,
+// and closing it still does what the window's own close event would do.
+function openDialog(id){
+  const d=$(id);
+  if(d.showModal)return d.showModal();
+  d.setAttribute('open','');d.scrollIntoView();d.querySelector('button').focus();
+}
+function closeDialog(d){
+  if(d.close)return d.close();
+  d.removeAttribute('open');if(d.onclose)d.onclose();
 }
 function copyTarget(id){const e=$(id);return copyText(e.value??e.textContent);}
 function saveText(text,name){
@@ -504,7 +515,7 @@ function mount(k){
 function route(){
   const hash=location.hash.slice(1),[base,slug]=hash.split('/');
   const orig=tools.some(t=>t[0]===base)||['home','tools'].includes(base);
-  track=orig?'college':Object.hasOwn(tracks,base)?base:'';
+  track=orig?'college':Object.prototype.hasOwnProperty.call(tracks,base)?base:'';
   profile=tracks[track];
   const i=track?tools.findIndex(t=>t[0]===(orig?base:slug)):-1;
   const isFacilitator=track===facilitators, graduate=track==='college',inside=i!==-1;
@@ -530,7 +541,7 @@ function route(){
       paper.href='https://github.com/xendaro1/xendaro-open/blob/main/Xendaro_Open_Offline_Cards.pdf';paper.target='_blank';paper.rel='noopener noreferrer';
       $(id).append(make('br',''),paper);
     }
-    if(!$(id).hidden){const policy=make('button','Privacy & age limits','link privacyOpen');policy.onclick=()=>$('privacy').showModal();$(id).append(' ',policy);}
+    if(!$(id).hidden){const policy=make('button','Privacy & age limits','link privacyOpen');policy.onclick=()=>openDialog('privacy');$(id).append(' ',policy);}
   }
   // Clear the shared fields before entering a different scenario.
   set('prompt','');put('follow','');put('verify','');put('blocked','');
@@ -562,10 +573,10 @@ function reset(){
   states.clear();story='';messages=new Map();resetters=[];
   $('panels').replaceChildren();$('play').replaceChildren();route();
 }
-$('how').onclick=()=>$(track===facilitators?'playInfo':track==='teens'?'schoolInfo':'info').showModal();
-$('wipe').onclick=()=>$('erase').showModal();
-$('confirm').onclick=()=>{$('erase').close();reset();toast('Reset to fictional examples.');};
-all('.close').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+$('how').onclick=()=>openDialog(track===facilitators?'playInfo':track==='teens'?'schoolInfo':'info');
+$('wipe').onclick=()=>openDialog('erase');
+$('confirm').onclick=()=>{closeDialog($('erase'));reset();toast('Reset to fictional examples.');};
+all('.close').forEach(b=>b.onclick=()=>closeDialog(b.closest('dialog')));
 $('manual').onclose=()=>set('copyText','');
 all('[data-copy]').forEach(b=>b.onclick=()=>copyTarget(b.dataset.copy));
 function share(path){
@@ -582,6 +593,10 @@ $('bigger').onclick=()=>{
 $('panels').before(make('div','','games'));
 $('work').querySelector('.games').id='play';
 showIndex();
-all('.privacyOpen').forEach(b=>b.onclick=()=>$('privacy').showModal());
+all('.privacyOpen').forEach(b=>b.onclick=()=>openDialog('privacy'));
 window.addEventListener('hashchange',route);
+// The line of help is on the page until the page has started. A later failure brings it back, so a
+// browser that cannot go on says so in place of doing nothing.
+window.addEventListener('error',()=>{$('help').className='note now';$('help').hidden=false;});
 route();
+$('help').hidden=true;

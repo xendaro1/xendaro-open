@@ -228,6 +228,24 @@ test('no script needs regular-expression lookbehind, which older Safari cannot r
   // One pattern the browser cannot parse stops the whole file from loading.
   for(const f of ['core.js','app.js','coaching.js','paths.js','Xendaro_Open.html'])assert.ok(!/\(\?<[=!]/.test(source(f)),f);
 });
+test('no script calls what Safari 14 does not have without asking first',()=>{
+  for(const f of ['core.js','app.js','coaching.js','paths.js','Xendaro_Open.html']){
+    assert.doesNotMatch(source(f),/Object\.hasOwn|\.at\(|\?\?=|\|\|=|&&=|structuredClone|\.findLast|\.toSorted/,f);
+  }
+  // A window opens and closes through the two helpers, which do without dialog support.
+  const app=source('app.js');
+  assert.equal(app.match(/\.showModal\(\)/g).length,1);
+  assert.equal(app.match(/\.close\(\)/g).length,1);
+  assert.doesNotMatch(source('coaching.js'),/showModal|\.close\(\)/);
+  assert.match(source('style.css'),/dialog:not\(\[open\]\)\{display:none\}/);
+  // A selector an older browser cannot read takes its whole rule with it, so it stands alone.
+  for(const rule of source('style.css').match(/[^{}]*:has\([^{}]*\{/g)||[])assert.ok(!rule.includes(','),rule);
+});
+test('the help line for a browser that cannot run the page goes only when the page has started',()=>{
+  const page=source('index.html'),app=source('app.js').trim();
+  assert.match(page,/<p id="help" class="note">[^<]*JavaScript[^<]*<a href="https:\/\/github\.com\/xendaro1\/xendaro-open">/);
+  assert.ok(app.endsWith("route();\n$('help').hidden=true;"),'the last thing the page does at the start');
+});
 test('an address is suggested without the punctuation in front of it',()=>{
   assert.deepEqual(xo.suggestions('Email:-jo@example.org or ...bo@example.org or .al@example.org'),['jo@example.org','bo@example.org','al@example.org']);
   assert.deepEqual(xo.suggestions('-jo@example.org\n-bo@example.org\n+ al@example.org'),['jo@example.org','bo@example.org','al@example.org']);

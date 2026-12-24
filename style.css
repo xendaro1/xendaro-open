@@ -77,6 +77,7 @@ details .btn,.sheet p+.row,.sheet .note+.btn,.sheet textarea+.btn,.sheet select+
 mark{background:var(--peach);color:var(--ink);padding:1px 0}
 #suggest button{font-size:.94rem;overflow-wrap:anywhere;max-width:100%}#suggest p{margin:0}
 #toast:not(:empty){position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:white;border-radius:10px;box-shadow:0 2px 20px #10194d44;max-width:90%;width:max-content;padding:14px 22px;pointer-events:none}
+dialog:not([open]){display:none}
 dialog{color:var(--ink);width:min(95%,500px);border:none;padding:26px;border-radius:18px}
 dialog::backdrop{background:#131f4f77}
 #info .close{float:right}li+li{margin-top:10px}
@@ -98,6 +99,9 @@ footer{flex-direction:column;align-items:flex-start;gap:6px}
 table{font-size:.93rem}#work h1{font-size:2.43rem}.row .btn{padding:11px 12px}.sheet .between{gap:5px}
 }
 @media(max-width:370px){.page{padding:0 11px}.brand{font-size:1.08rem}.sheet,.chat,.output{padding:13px}table{font-size:.88rem}.actions{display:flex}.actions .btn{width:100%}}
+/* Shown when the scripts have not started after three seconds. app.js hides it, and shows it at once when something fails later. */
+#help:not(.now){animation:wait 3s}
+@keyframes wait{from,to{visibility:hidden;max-height:0;margin:0;padding:0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
 .jump{min-height:36px;margin-top:6px;text-decoration:underline;text-underline-offset:4px}
@@ -189,7 +193,8 @@ table{font-size:.93rem}#work h1{font-size:2.43rem}.row .btn{padding:11px 12px}.s
 #verdict .row{margin-top:14px}#verdict h3{margin-top:15px}
 #lab1 .link,#lab2 .link,#lab3 .link,#lab4 .link{margin-left:12px}
 #page-rehearsal-mode .choice{font-size:1.05rem}
-#page-borrow-my-method .jump,#page-rehearsal-mode .jump,#page-keep-the-edit:has(#newMemory) .jump{display:none}
+#page-borrow-my-method .jump,#page-rehearsal-mode .jump{display:none}
+#page-keep-the-edit:has(#newMemory) .jump{display:none}
 #toAsk{display:block;color:#fff;text-decoration:underline;margin:6px 0 0}#nextGrad{scroll-margin-top:14px}
 #priorities{display:grid;grid-template-columns:1fr 1fr}
 #work #priorities .btn{margin:0;font-size:1rem;padding:10px 4px}

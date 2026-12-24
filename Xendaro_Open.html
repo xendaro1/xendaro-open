@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Learn to use AI through everyday decisions at school, work and home. Practice with examples, check the answers and bring what you choose to ChatGPT or Claude.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'sha256-56G8dGCSgWV20K5uhI6keQ0yp6DBdVzapO1+ep71Mps=' 'sha256-m3pOsXFAxaautpj2Y7A32mRo0iAK2haX9I0Qegf2Ejw=' 'sha256-oAYwAiDKj6v7KthN0UziyO8f7s2KA/dSL2i4oEghj4s=' 'sha256-/SdHLQtHDNiYsQafeVF29VfCTrP+/Pw5uN3nfQLbBbA='; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'sha256-56G8dGCSgWV20K5uhI6keQ0yp6DBdVzapO1+ep71Mps=' 'sha256-m3pOsXFAxaautpj2Y7A32mRo0iAK2haX9I0Qegf2Ejw=' 'sha256-tfLhvDZKrtZKfhHGSWeu9i/whh6WOr+upiDudBzEcMI=' 'sha256-ld/4EAW6BG8dOfCioy1QuD8TmkLjYu1hEPB4B38AQgY='; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Xendaro Open · AI for everyday life</title>
 <style>
@@ -87,6 +87,7 @@ details .btn,.sheet p+.row,.sheet .note+.btn,.sheet textarea+.btn,.sheet select+
 mark{background:var(--peach);color:var(--ink);padding:1px 0}
 #suggest button{font-size:.94rem;overflow-wrap:anywhere;max-width:100%}#suggest p{margin:0}
 #toast:not(:empty){position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:white;border-radius:10px;box-shadow:0 2px 20px #10194d44;max-width:90%;width:max-content;padding:14px 22px;pointer-events:none}
+dialog:not([open]){display:none}
 dialog{color:var(--ink);width:min(95%,500px);border:none;padding:26px;border-radius:18px}
 dialog::backdrop{background:#131f4f77}
 #info .close{float:right}li+li{margin-top:10px}
@@ -108,6 +109,9 @@ footer{flex-direction:column;align-items:flex-start;gap:6px}
 table{font-size:.93rem}#work h1{font-size:2.43rem}.row .btn{padding:11px 12px}.sheet .between{gap:5px}
 }
 @media(max-width:370px){.page{padding:0 11px}.brand{font-size:1.08rem}.sheet,.chat,.output{padding:13px}table{font-size:.88rem}.actions{display:flex}.actions .btn{width:100%}}
+/* Shown when the scripts have not started after three seconds. app.js hides it, and shows it at once when something fails later. */
+#help:not(.now){animation:wait 3s}
+@keyframes wait{from,to{visibility:hidden;max-height:0;margin:0;padding:0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
 .jump{min-height:36px;margin-top:6px;text-decoration:underline;text-underline-offset:4px}
@@ -199,7 +203,8 @@ table{font-size:.93rem}#work h1{font-size:2.43rem}.row .btn{padding:11px 12px}.s
 #verdict .row{margin-top:14px}#verdict h3{margin-top:15px}
 #lab1 .link,#lab2 .link,#lab3 .link,#lab4 .link{margin-left:12px}
 #page-rehearsal-mode .choice{font-size:1.05rem}
-#page-borrow-my-method .jump,#page-rehearsal-mode .jump,#page-keep-the-edit:has(#newMemory) .jump{display:none}
+#page-borrow-my-method .jump,#page-rehearsal-mode .jump{display:none}
+#page-keep-the-edit:has(#newMemory) .jump{display:none}
 #toAsk{display:block;color:#fff;text-decoration:underline;margin:6px 0 0}#nextGrad{scroll-margin-top:14px}
 #priorities{display:grid;grid-template-columns:1fr 1fr}
 #work #priorities .btn{margin:0;font-size:1rem;padding:10px 4px}
@@ -231,7 +236,7 @@ Xendaro <span>Open</span></a>
 <div class="nav"><button class="link" aria-pressed="false" id="bigger">Larger text</button><button class="link" id="how">How it works</button></div>
 </header>
 <main>
-<noscript>Interactive practice needs JavaScript. Read the <a href="https://github.com/xendaro1/xendaro-open">plain-text guides on GitHub</a> instead.</noscript>
+<p id="help" class="note">The activities need JavaScript and an up-to-date browser. If they do not open here, read the <a href="https://github.com/xendaro1/xendaro-open">plain-text guides on GitHub</a> instead.</p>
 <section id="welcome">
   <div class="welcomeIntro">
     <h1 tabindex="-1">AI for <em>everyday life.</em></h1>
@@ -673,7 +678,7 @@ function storyStarter(){
     writing=blank;spark=0;
     $('memoryDemo').hidden=blank;$('storyForm').hidden=!blank;
     sample.forEach((v,i)=>{set('memory'+i,blank?'':v);$('memory'+i).oninput=redraw;});
-    originalChat??=messages.get('keep-the-edit');redraw();
+    if(!originalChat)originalChat=messages.get('keep-the-edit');redraw();
   }
   details.ontoggle=()=>{
     if(!panel.isConnected)return;
@@ -785,7 +790,7 @@ function startPitch(){
     choices($('responses'),q[2],answer=>{
       if(picks.length!==round)return;
       picks.push(answer===q[3]);reveal($('responses'),answer,q[3]);
-      $('coach').append(make('p',(picks.at(-1)?'Good call. ':'Try the highlighted answer. ')+q[4],'note'));
+      $('coach').append(make('p',(picks[picks.length-1]?'Good call. ':'Try the highlighted answer. ')+q[4],'note'));
       put('nextQ',round===2?'Build my pitch':'Next judge');$('nextQ').hidden=false;
       $('nextQ').scrollIntoView({block:'nearest'});
     });
@@ -917,7 +922,18 @@ function toast(text){
 async function copyText(text,label='Copied. Paste it into your chat.'){
   if(!text.trim())return;
   try {await navigator.clipboard.writeText(text);toast(label);}
-  catch {set('copyText',text);$('manual').showModal();$('copyText').select();}
+  catch {set('copyText',text);openDialog('manual');$('copyText').select();}
+}
+// Safari before 15.4 has no dialog windows. There the text opens in its place on the page,
+// and closing it still does what the window's own close event would do.
+function openDialog(id){
+  const d=$(id);
+  if(d.showModal)return d.showModal();
+  d.setAttribute('open','');d.scrollIntoView();d.querySelector('button').focus();
+}
+function closeDialog(d){
+  if(d.close)return d.close();
+  d.removeAttribute('open');if(d.onclose)d.onclose();
 }
 function copyTarget(id){const e=$(id);return copyText(e.value??e.textContent);}
 function saveText(text,name){
@@ -1367,7 +1383,7 @@ function mount(k){
 function route(){
   const hash=location.hash.slice(1),[base,slug]=hash.split('/');
   const orig=tools.some(t=>t[0]===base)||['home','tools'].includes(base);
-  track=orig?'college':Object.hasOwn(tracks,base)?base:'';
+  track=orig?'college':Object.prototype.hasOwnProperty.call(tracks,base)?base:'';
   profile=tracks[track];
   const i=track?tools.findIndex(t=>t[0]===(orig?base:slug)):-1;
   const isFacilitator=track===facilitators, graduate=track==='college',inside=i!==-1;
@@ -1393,7 +1409,7 @@ function route(){
       paper.href='https://github.com/xendaro1/xendaro-open/blob/main/Xendaro_Open_Offline_Cards.pdf';paper.target='_blank';paper.rel='noopener noreferrer';
       $(id).append(make('br',''),paper);
     }
-    if(!$(id).hidden){const policy=make('button','Privacy & age limits','link privacyOpen');policy.onclick=()=>$('privacy').showModal();$(id).append(' ',policy);}
+    if(!$(id).hidden){const policy=make('button','Privacy & age limits','link privacyOpen');policy.onclick=()=>openDialog('privacy');$(id).append(' ',policy);}
   }
   // Clear the shared fields before entering a different scenario.
   set('prompt','');put('follow','');put('verify','');put('blocked','');
@@ -1425,10 +1441,10 @@ function reset(){
   states.clear();story='';messages=new Map();resetters=[];
   $('panels').replaceChildren();$('play').replaceChildren();route();
 }
-$('how').onclick=()=>$(track===facilitators?'playInfo':track==='teens'?'schoolInfo':'info').showModal();
-$('wipe').onclick=()=>$('erase').showModal();
-$('confirm').onclick=()=>{$('erase').close();reset();toast('Reset to fictional examples.');};
-all('.close').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+$('how').onclick=()=>openDialog(track===facilitators?'playInfo':track==='teens'?'schoolInfo':'info');
+$('wipe').onclick=()=>openDialog('erase');
+$('confirm').onclick=()=>{closeDialog($('erase'));reset();toast('Reset to fictional examples.');};
+all('.close').forEach(b=>b.onclick=()=>closeDialog(b.closest('dialog')));
 $('manual').onclose=()=>set('copyText','');
 all('[data-copy]').forEach(b=>b.onclick=()=>copyTarget(b.dataset.copy));
 function share(path){
@@ -1445,9 +1461,13 @@ $('bigger').onclick=()=>{
 $('panels').before(make('div','','games'));
 $('work').querySelector('.games').id='play';
 showIndex();
-all('.privacyOpen').forEach(b=>b.onclick=()=>$('privacy').showModal());
+all('.privacyOpen').forEach(b=>b.onclick=()=>openDialog('privacy'));
 window.addEventListener('hashchange',route);
+// The line of help is on the page until the page has started. A later failure brings it back, so a
+// browser that cannot go on says so in place of doing nothing.
+window.addEventListener('error',()=>{$('help').className='note now';$('help').hidden=false;});
 route();
+$('help').hidden=true;
 
 </script>
 </body>

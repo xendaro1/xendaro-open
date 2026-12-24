@@ -359,7 +359,49 @@ with sync_playwright() as pw:
     p=b.new_page();p.goto(app.as_uri())
     p.evaluate("()=>{const e=document.createElement('script');e.textContent='window.injected=1';document.body.append(e)}")
     assert p.evaluate('window.injected')is None
+    p.wait_for_timeout(3200);assert p.is_hidden('#help')
     p.close()
-    print('Page policy checked')
+    # A browser about as old as Safari 14: every path still opens, the pitch gives feedback and the windows open and close.
+    p=b.new_page(viewport={'width':390,'height':844});p.set_default_timeout(5000)
+    p.on('pageerror',lambda e:issues.append(str(e)))
+    p.add_init_script(start+""";delete Object.hasOwn;delete Array.prototype.at;delete String.prototype.at;delete window.structuredClone;
+      for(const f of ['showModal','show','close'])delete HTMLDialogElement.prototype[f]""")
+    p.goto(app.as_uri())
+    for key in ['retirement','retirement/before-you-paste','teens/rehearsal-mode','together','borrow-my-method']:
+        p.evaluate('s=>location.hash=s',key)
+        assert p.is_hidden('#welcome') and p.locator('h1:visible').count()==1,key
+    p.evaluate("location.hash='teens/rehearsal-mode'")
+    p.locator('#responses button').first.click();assert p.is_visible('#nextQ')
+    p.locator('.privacyOpen:visible').first.click();assert p.is_visible('#privacy')
+    assert p.evaluate("document.activeElement.closest('dialog').id")=='privacy'
+    p.click('#privacy .close');assert p.is_hidden('#privacy')
+    p.evaluate("location.hash='borrow-my-method'");p.evaluate("()=>{navigator.clipboard.writeText=async()=>{throw Error('no')}}")
+    p.click('[data-copy=prompt]');assert p.is_visible('#manual') and 'two jobs' in p.input_value('#copyText')
+    p.click('#manual .close');assert p.is_hidden('#manual') and p.input_value('#copyText')==''
+    assert not issues,issues
+    p.close()
+    # A browser the page cannot start in says so in place of doing nothing, and only after a moment.
+    p=b.new_page(viewport={'width':390,'height':844})
+    p.add_init_script('delete Element.prototype.before')
+    p.goto(app.as_uri())
+    assert p.is_hidden('#help')
+    p.wait_for_selector('#help',state='visible',timeout=6000)
+    shot('help-line.png')
+    assert 'up-to-date browser' in p.inner_text('#help')
+    p.close()
+    # It holds no place on the page while it waits: nothing jumps when the page starts as it should.
+    p=b.new_page(viewport={'width':390,'height':844})
+    p.add_init_script('delete Element.prototype.before')
+    p.goto(app.as_uri())
+    assert p.evaluate("(e=>e.offsetHeight+parseFloat(getComputedStyle(e).marginTop)+parseFloat(getComputedStyle(e).marginBottom))(document.getElementById('help'))")==0
+    p.close()
+    # And so does one that starts and then cannot open an activity.
+    p=b.new_page(viewport={'width':390,'height':844});p.set_default_timeout(5000)
+    p.add_init_script('delete Element.prototype.replaceChildren')
+    p.goto(app.as_uri());assert p.is_hidden('#help')
+    p.evaluate("location.hash='retirement/before-you-paste'")
+    p.wait_for_selector('#help',state='visible',timeout=1000)
+    p.close()
+    print('Page policy, an older browser and a failed start checked')
     b.close()
 

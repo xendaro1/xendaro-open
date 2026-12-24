@@ -53,7 +53,7 @@ function storyStarter(){
     writing=blank;spark=0;
     $('memoryDemo').hidden=blank;$('storyForm').hidden=!blank;
     sample.forEach((v,i)=>{set('memory'+i,blank?'':v);$('memory'+i).oninput=redraw;});
-    originalChat??=messages.get('keep-the-edit');redraw();
+    if(!originalChat)originalChat=messages.get('keep-the-edit');redraw();
   }
   details.ontoggle=()=>{
     if(!panel.isConnected)return;
@@ -165,7 +165,7 @@ function startPitch(){
     choices($('responses'),q[2],answer=>{
       if(picks.length!==round)return;
       picks.push(answer===q[3]);reveal($('responses'),answer,q[3]);
-      $('coach').append(make('p',(picks.at(-1)?'Good call. ':'Try the highlighted answer. ')+q[4],'note'));
+      $('coach').append(make('p',(picks[picks.length-1]?'Good call. ':'Try the highlighted answer. ')+q[4],'note'));
       put('nextQ',round===2?'Build my pitch':'Next judge');$('nextQ').hidden=false;
       $('nextQ').scrollIntoView({block:'nearest'});
     });
