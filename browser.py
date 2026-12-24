@@ -1,5 +1,5 @@
 """Test the offline GitHub edition. Install Python Playwright and its Chromium first."""
-import os, re, sys
+import os, re, sys, time
 sys.dont_write_bytecode=True
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -467,9 +467,10 @@ with sync_playwright() as pw:
         def __init__(self,*a):super().__init__(*a,directory=str(root))
         def log_message(self,*a):pass
         def do_GET(self):
+            if self.path=='/more.slow.js':return time.sleep(2)
             if self.path.startswith('/more.'):
                 body=Host.files[self.path.split('?')[0]].encode();self.send_response(200)
-                self.send_header('content-type','text/html' if 'html' in self.path else 'text/javascript');self.end_headers()
+                self.send_header('content-type','text/html' if '.html' in self.path else 'text/css' if '.css' in self.path else 'text/javascript');self.end_headers()
                 return self.wfile.write(body)
             if self.path=='/style.css' and Host.adds:
                 self.send_response(200);self.send_header('content-type','text/css');self.end_headers();return self.wfile.write(b'body{}')
@@ -522,6 +523,23 @@ with sync_playwright() as pw:
     assert '/more.gone.html' in line('Other frames') and '/more.frame.html' in line('Other frames') and 'opened no address' in line('Other frames'),lines
     assert 'one without a name' in line('Cookies the server'),lines
     assert not any(value in str(lines) for value in ['a1b2c3','d4e5f6']),lines
+    # What was there for a moment only is still named: a frame of another site with a script and a style sheet, one that
+    # goes before its script has come, one that moves to a second address, and a worker that is ended. Their text can no
+    # longer be read then, and that does not end the check.
+    Host.files={
+        '/more.js':"const w=new Worker('/more.worker.js');w.onmessage=()=>w.terminate();"
+            f"const f=document.createElement('iframe');f.src='http://localhost:{other.server_port}/more.gone.html';f.onload=()=>f.remove();document.body.append(f);"
+            f"const g=document.createElement('iframe');g.src='http://localhost:{other.server_port}/more.short.html';addEventListener('message',()=>g.remove());document.body.append(g);"
+            f"const h=document.createElement('iframe');h.src='http://localhost:{other.server_port}/more.first.html';h.onload=()=>{{h.onload=null;h.src='/more.second.html'}};document.body.append(h)",
+        '/more.short.html':'<script async src="/more.slow.js"></script><script>setTimeout(()=>parent.postMessage(1,"*"),200)</script>',
+        '/more.first.html':'first','/more.second.html':'second','/more.worker.js':'postMessage(1)','/more.in.js':'1','/more.in.css':'p{}',
+        '/more.gone.html':'<link rel="stylesheet" href="/more.in.css"><script src="/more.in.js"></script>'}
+    Host.extra='<script src="/more.js"></script>'
+    lines,problems=look(address,b,300)
+    gone=f'http://localhost:{other.server_port}/more.'
+    assert gone+'in.js' in line('Scripts that are not') and '/more.worker.js' in line('Scripts that are not'),lines
+    assert gone+'slow.js' in line('Scripts that are not') and gone+'in.css' in line('Style sheets'),lines
+    assert all(gone+f in line('Other frames') for f in ['gone.html','short.html','first.html']) and '/more.second.html' in line('Other frames'),lines
     for s in (server,other,third):s.shutdown()
     print('The check of the hosted page checked')
     b.close()

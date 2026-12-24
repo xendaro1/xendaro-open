@@ -39,17 +39,19 @@ def cookie(line):
     return name.strip() if sign and name.strip() else 'one without a name'
 def look(address,browser,wait=1500):
     """What a first visit to the page meets: (lines to read, problems among them)."""
+    from playwright.sync_api import Error
     lines,problems=[],[]
     def say(what,found,wrong=True):
         lines.append(f"{what}: {', '.join(sorted(found)) or 'none'}")
         if found and wrong:problems.append(lines[-1])
     context=browser.new_context()
-    calls,sockets,answers,others=[],[],[],[]
+    calls,sockets,answers,others,moved=[],[],[],[],set()
     context.on('request',lambda r:calls.append(r) if r.url.startswith('http') else None)
     context.on('response',lambda r:answers.append(r))
     def watch(p):
         p.on('websocket',lambda s:sockets.append(s.url))
         p.on('frameattached',lambda f:others.append(f))
+        p.on('framenavigated',lambda f:moved.add(place(f.url)) if f.parent_frame and f.url.startswith('http') else None)
     context.on('page',watch)
     page=context.new_page()
     first=page.goto(address,wait_until='load')
@@ -65,28 +67,41 @@ def look(address,browser,wait=1500):
     for r in answers:
         kind=r.request.resource_type
         if kind not in ('script','stylesheet') or 300<=r.status<400:continue
-        name=ours.get(mark(r.body().decode('utf-8','replace')))
+        # The text goes with the frame, worker or window that asked for it. What cannot be read is not known to be ours.
+        try:name,unread=ours.get(mark(r.body().decode('utf-8','replace'))),''
+        except Error:name,unread=None,' (gone before it could be read)'
         if kind=='stylesheet':
-            if name!='style.css':sheets.add(place(r.url))
+            if name!='style.css':sheets.add(place(r.url)+unread)
             continue
         if not r.ok:continue
         if name in own:found.add(name)
-        else:strange.add(place(r.url))
+        else:strange.add(place(r.url)+unread)
         # The page knows a script by the address it asked for, which may have sent the browser on to another.
         asked=r.request
         while asked:arrived.add(asked.url);asked=asked.redirected_from
+    answered=[r.request for r in answers]
+    for r in calls:
+        if r.resource_type in ('script','stylesheet') and r.failure!='csp' and r not in answered:
+            (strange if r.resource_type=='script' else sheets).add(place(r.url)+' (no answer seen)')
     stored=set()
     for frame in page.frames:
         if not frame.url.startswith(('http','about:')):continue
         inside='' if frame==page.main_frame else ', in a frame from '+(host(frame.url) or 'the page')
-        stored|={k+inside for k in frame.evaluate(kept)}
-        for src,text in frame.evaluate("()=>[...document.scripts].map(s=>[s.src,s.textContent])"):
+        try:keys,scripts=frame.evaluate(kept),frame.evaluate("()=>[...document.scripts].map(s=>[s.src,s.textContent])")
+        except Error:
+            stored.add('something not known'+inside+' that went before it could be asked')
+            continue
+        stored|={k+inside for k in keys}
+        for src,text in scripts:
             if src:
                 if src not in arrived:strange.add(place(src))
             elif ours.get(mark(text)) in own:found.add(ours[mark(text)])
             else:strange.add('one written into the page, '+mark(text)[:12])
-    framed={place(f.url) for f in others}
-    set_by={cookie(line)+' from '+host(r.url) for r in answers for line in r.header_values('set-cookie')}
+    framed={place(f.url) for f in others}|moved
+    set_by=set()
+    for r in answers:
+        try:set_by|={cookie(line)+' from '+host(r.url) for line in r.header_values('set-cookie')}
+        except Error:set_by.add('not known for an answer from '+host(r.url)+' that went before it could be read')
     stopped={host(r.url) for r in calls if r.failure=='csp'}
     called={host(r.url) for r in calls if r.failure!='csp'}|{host(s) for s in sockets}
     say('Cookies',{f"{c['name'] or 'one without a name'} for {c['domain']}, "+('until the browser closes' if c['expires']<0 else 'kept after the visit') for c in context.cookies()})
