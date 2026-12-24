@@ -1,5 +1,5 @@
 """Test the offline GitHub edition. Install Python Playwright and its Chromium first."""
-import os, sys
+import os, re, sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 root=Path(__file__).resolve().parent
@@ -57,6 +57,11 @@ with sync_playwright() as pw:
     p.click('#undo');assert p.is_hidden('#ready')
     p.fill('#raw','<img src=x onerror="alert(1)">')
     assert not p.locator('#clean img').count()
+    # An address behind punctuation is offered, and hiding it leaves the longer address alone.
+    p.fill('#raw','Email:-jo@example.org or ...bo.jo@example.org')
+    assert p.locator('#suggest button').all_inner_texts()==['Hide jo@example.org','Hide bo.jo@example.org']
+    p.locator('#suggest button').first.click()
+    assert re.fullmatch(r'Email:-\[detail \d+\] or \.\.\.bo\.jo@example\.org',p.input_value('#raw')),p.input_value('#raw')
     route(slugs[2])
     assert p.locator('mark').count()==1
     p.select_option('#call','2')

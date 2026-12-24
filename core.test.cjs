@@ -176,11 +176,33 @@ test('every contact is suggested, not only the first twelve',()=>{
   const text=Array.from({length:15},(_,i)=>`u${i}@example.org`).join(' ');
   assert.equal(xo.suggestions(text).length,15);
 });
-test('contact suggestions stay fast on long pasted text',()=>{
-  for(const text of ["'a".repeat(4000),'a@'.repeat(4000),'1-'.repeat(4000),'a.'.repeat(4000)+'@']){
-    const t=process.hrtime.bigint();xo.suggestions(text);
+test('contact suggestions stay fast on text ten times the size the box accepts',()=>{
+  // The excerpt box stops at 8,000 characters. At ten times that, a search whose cost grows
+  // with the square of the length takes seconds; one that grows in step stays near a millisecond.
+  const inputs=["'a".repeat(40000),'a@'.repeat(40000),'1-'.repeat(40000),'a.'.repeat(40000)+'@','a'.repeat(80000),
+    '-'.repeat(80000),' -'.repeat(40000),'a@'+'b.'.repeat(40000)+'1',('a@'+'b.'.repeat(30)+' ').repeat(1200),
+    Array.from({length:8000},(_,i)=>'u'+i+'@ex.co').join(' '),'jo@ex.co'.repeat(10000)];
+  for(const text of inputs){
+    const t=process.hrtime.bigint();xo.suggestions(text);xo.maskContact(text,'jo@example.org','[detail 1]');
     assert.ok(Number(process.hrtime.bigint()-t)/1e6<200,text.slice(0,6));
   }
+});
+test('no script needs regular-expression lookbehind, which older Safari cannot read',()=>{
+  // One pattern the browser cannot parse stops the whole file from loading.
+  for(const f of ['core.js','app.js','coaching.js','paths.js','Xendaro_Open.html'])assert.ok(!/\(\?<[=!]/.test(source(f)),f);
+});
+test('an address is suggested without the punctuation in front of it',()=>{
+  assert.deepEqual(xo.suggestions('Email:-jo@example.org or ...bo@example.org or .al@example.org'),['jo@example.org','bo@example.org','al@example.org']);
+  assert.deepEqual(xo.suggestions('-jo@example.org\n-bo@example.org\n+ al@example.org'),['jo@example.org','bo@example.org','al@example.org']);
+  assert.equal(xo.maskContact('Email:-jo@example.org or ...bo.jo@example.org','jo@example.org','[detail 1]'),'Email:-[detail 1] or ...bo.jo@example.org');
+  assert.equal(xo.maskContact('Call:305-555-0117 or 1-305-555-0117','305-555-0117','[detail 1]'),'Call:[detail 1] or 1-305-555-0117');
+});
+test('a contact that touches the one before it is still found',()=>{
+  const text="jo@example.org(305) 555-0117, bo@example.org3055550118, o'brien@example.org'al@example.org";
+  assert.deepEqual(xo.suggestions(text),['jo@example.org','(305) 555-0117','bo@example.org','3055550118',"o'brien@example.org",'al@example.org']);
+  assert.equal(xo.maskContact(text,'(305) 555-0117','[detail 1]'),"jo@example.org[detail 1], bo@example.org3055550118, o'brien@example.org'al@example.org");
+  assert.equal(xo.maskContact(text,'al@example.org','[detail 1]'),"jo@example.org(305) 555-0117, bo@example.org3055550118, o'brien@example.org'[detail 1]");
+  assert.deepEqual(xo.suggestions('30555501173055550118'),[]);
 });
 test('page, styles and portable build load nothing remote',()=>{
   const apis=/\b(fetch|XMLHttpRequest|sendBeacon|WebSocket|EventSource|localStorage|sessionStorage|indexedDB|getUserMedia|MediaRecorder|geolocation|document\.cookie)\b/;
