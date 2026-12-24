@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Learn to use AI through everyday decisions at school, work and home. Practice with examples, check the answers and bring what you choose to ChatGPT or Claude.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'sha256-83NuX8RNDXJ5vuvTw+gUGUQwuXOMH0aZw2OA31XI9HE=' 'sha256-m3pOsXFAxaautpj2Y7A32mRo0iAK2haX9I0Qegf2Ejw=' 'sha256-8LxlBWBYK8BMFoRAgN5Vv3c3JIA53pvj8pRNW2izsjw=' 'sha256-YAwPPtkLkTtimKxY7aq6l1n+efI90mWiWfSqDT4uGMg='; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'sha256-83NuX8RNDXJ5vuvTw+gUGUQwuXOMH0aZw2OA31XI9HE=' 'sha256-m3pOsXFAxaautpj2Y7A32mRo0iAK2haX9I0Qegf2Ejw=' 'sha256-BuIkX/t7QYXVLZuTwdtKg1aw7O2you0Z5osGGLYGs4s=' 'sha256-YAwPPtkLkTtimKxY7aq6l1n+efI90mWiWfSqDT4uGMg='; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Xendaro Open · AI for everyday life</title>
 <style>
@@ -796,7 +796,7 @@ function startPitch(){
       picks.push(answer===q[3]);reveal($('responses'),answer,q[3]);
       $('coach').append(make('p',(picks[picks.length-1]?'Good call. ':'Try the highlighted answer. ')+q[4],'note'));
       put('nextQ',round===2?'Build my pitch':'Next judge');$('nextQ').hidden=false;
-      $('nextQ').focus();
+      $('nextQ').scrollIntoView({block:'nearest'});
     });
   }
   function rehearse(v,math,n,unit){
