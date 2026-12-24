@@ -496,9 +496,9 @@ function play(i){
     see.onclick=()=>{
       const row=make('div','','row');row.append(next,again);
       see.replaceWith(make('p',check,'note'),row);
-      next.focus({preventScroll:true});
+      next.focus();
     };
-    see.focus({preventScroll:true});
+    see.focus();
   });
   const title=make('h1',label);title.tabIndex=-1;
   box.append(make('p','Facilitator guide · '+tools[i][1],'caption warm'),title,game);
@@ -601,7 +601,7 @@ $('share').onclick=()=>share(track===facilitators?playUrl(facilitators,tools.fin
 $('sharePath').onclick=()=>share('#'+track);
 $('bigger').onclick=()=>{
   const on=document.documentElement.classList.toggle('large');
-  $('bigger').setAttribute('aria-pressed',String(on));put('bigger',on?'Usual text':'Larger text');
+  $('bigger').setAttribute('aria-pressed',String(on));
 };
 $('panels').before(make('div','','games'));
 $('work').querySelector('.games').id='play';
