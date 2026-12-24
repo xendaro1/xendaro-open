@@ -2,9 +2,10 @@
 
     python3 live_check.py https://the-address-of-the-page/
 
-It opens the page once in a fresh browser, goes through every path and lists the cookies, the keys kept in the
-browser, the hosts called and the scripts that are not the ones in this folder. It shows names, never values, and
-sends nothing of its own. Status 1 means that there is something to look at: a visitor meets it and the privacy
+It opens the page once in a fresh browser, goes through every path, tells the page that the reader leaves and lists
+the cookies, the keys kept in the browser, the hosts called, the frames, and the scripts and style sheets that are not
+the ones in this folder. It shows names, never values, and sends nothing of its own. It sees one short visit: what
+comes later, or only to some visitors, it cannot see. Status 1 means that there is something to look at: a visitor meets it and the privacy
 notice has to say so, or the page is not the one in this folder. Needs Python Playwright, like browser.py."""
 import os, sys
 from hashlib import sha256
@@ -14,49 +15,89 @@ root=Path(__file__).resolve().parent
 own=['core.js','paths.js','coaching.js','app.js']
 paths=['college','career','home','family','retirement','teens','together']
 slugs=['borrow-my-method','before-you-paste','show-me-where','pick-up-here','keep-the-edit','rehearsal-mode','one-change']
-kept="""async()=>[
-  ...Object.keys(localStorage).map(k=>'localStorage '+k),...Object.keys(sessionStorage).map(k=>'sessionStorage '+k),
-  ...(indexedDB.databases?await indexedDB.databases():[]).map(d=>'indexedDB '+d.name),
-  ...(window.caches?await caches.keys():[]).map(k=>'cache '+k),
-  ...(navigator.serviceWorker?await navigator.serviceWorker.getRegistrations():[]).map(r=>'service worker '+r.scope)]"""
+# A frame that may keep nothing refuses the question, so each place is asked by itself.
+kept="""async()=>{
+  const found=[],ask=async(what,names)=>{try{for(const name of await names())found.push(what+' '+name)}catch{}};
+  await ask('localStorage',()=>Object.keys(localStorage));
+  await ask('sessionStorage',()=>Object.keys(sessionStorage));
+  await ask('indexedDB',async()=>indexedDB.databases?(await indexedDB.databases()).map(d=>d.name):[]);
+  await ask('cache',()=>window.caches?caches.keys():[]);
+  await ask('service worker',async()=>navigator.serviceWorker?(await navigator.serviceWorker.getRegistrations()).map(r=>r.scope):[]);
+  return found}"""
+# Some scripts send a last message when the reader leaves. A call from a page that has really gone cannot be
+# seen from here, so the page is told that the reader leaves while it is still open.
+leave="""()=>{Object.defineProperty(document,'visibilityState',{value:'hidden',configurable:true});
+  document.dispatchEvent(new Event('visibilitychange',{bubbles:true}));dispatchEvent(new Event('pagehide'))}"""
 def mark(text):return sha256(text.replace('\r\n','\n').strip().encode()).hexdigest()
 def host(address):return urlsplit(address).netloc
+def place(address):
+    """The address without what follows its path, which can hold a value about the visitor."""
+    u=urlsplit(address)
+    return f'{u.scheme}://{u.netloc}{u.path}' if u.scheme in ('http','https') else f'one that opened no address ({u.scheme or "empty"})'
+def cookie(line):
+    name,sign,_=line.split(';')[0].partition('=')
+    return name.strip() if sign and name.strip() else 'one without a name'
 def look(address,browser,wait=1500):
     """What a first visit to the page meets: (lines to read, problems among them)."""
     lines,problems=[],[]
     def say(what,found,wrong=True):
         lines.append(f"{what}: {', '.join(sorted(found)) or 'none'}")
         if found and wrong:problems.append(lines[-1])
-    context=browser.new_context();page=context.new_page()
-    hosts,bodies,set_by=set(),{},set()
-    context.on('request',lambda r:hosts.add(host(r.url)) if r.url.startswith(('http','ws')) else None)
-    answers=[];context.on('response',lambda r:answers.append(r))
+    context=browser.new_context()
+    calls,sockets,answers,others=[],[],[],[]
+    context.on('request',lambda r:calls.append(r) if r.url.startswith('http') else None)
+    context.on('response',lambda r:answers.append(r))
+    def watch(p):
+        p.on('websocket',lambda s:sockets.append(s.url))
+        p.on('frameattached',lambda f:others.append(f))
+    context.on('page',watch)
+    page=context.new_page()
     first=page.goto(address,wait_until='load')
     served=first.text()
     page.wait_for_timeout(wait)
     for route in [f'{p}/{s}' for p in paths for s in slugs]+['']:
         page.evaluate('s=>location.hash=s',route);page.wait_for_timeout(wait//50)
-    page.wait_for_timeout(wait)
-    for r in answers:
-        set_by|={line.split('=')[0].strip()+' from '+host(r.url) for line in r.header_values('set-cookie')}
-        if r.request.resource_type=='script' and r.ok:bodies[r.url]=r.text()
+    page.evaluate(leave);page.wait_for_timeout(wait)
     home=host(page.url)
-    say('Cookies',{f"{c['name']} for {c['domain']}, "+('until the browser closes' if c['expires']<0 else 'kept after the visit') for c in context.cookies()})
-    say('Cookies the server asked for',set_by)
-    say('Kept in the browser',set(page.evaluate(kept)))
-    say('Hosts called beside '+home,hosts-{home})
-    ours={mark((root/f).read_text(encoding='utf-8')):f for f in own}
-    found,strange=set(),set()
-    others=[f for f in page.frames if f!=page.main_frame]
-    for frame in [f for f in page.frames if f.url.startswith('http')]:
+    ours={mark((root/f).read_text(encoding='utf-8')):f for f in own+['style.css']}
+    # Every script that arrived counts, also one that has left the page again or runs in a worker.
+    arrived,found,strange,sheets=set(),set(),set(),set()
+    for r in answers:
+        kind=r.request.resource_type
+        if kind not in ('script','stylesheet') or 300<=r.status<400:continue
+        name=ours.get(mark(r.body().decode('utf-8','replace')))
+        if kind=='stylesheet':
+            if name!='style.css':sheets.add(place(r.url))
+            continue
+        if not r.ok:continue
+        if name in own:found.add(name)
+        else:strange.add(place(r.url))
+        # The page knows a script by the address it asked for, which may have sent the browser on to another.
+        asked=r.request
+        while asked:arrived.add(asked.url);asked=asked.redirected_from
+    stored=set()
+    for frame in page.frames:
+        if not frame.url.startswith(('http','about:')):continue
+        inside='' if frame==page.main_frame else ', in a frame from '+(host(frame.url) or 'the page')
+        stored|={k+inside for k in frame.evaluate(kept)}
         for src,text in frame.evaluate("()=>[...document.scripts].map(s=>[s.src,s.textContent])"):
-            text=bodies.get(src,'') if src else text
-            name=ours.get(mark(text))
-            if name:found.add(name)
-            else:strange.add(src or 'one written into the page, '+mark(text)[:12])
+            if src:
+                if src not in arrived:strange.add(place(src))
+            elif ours.get(mark(text)) in own:found.add(ours[mark(text)])
+            else:strange.add('one written into the page, '+mark(text)[:12])
+    framed={place(f.url) for f in others}
+    set_by={cookie(line)+' from '+host(r.url) for r in answers for line in r.header_values('set-cookie')}
+    stopped={host(r.url) for r in calls if r.failure=='csp'}
+    called={host(r.url) for r in calls if r.failure!='csp'}|{host(s) for s in sockets}
+    say('Cookies',{f"{c['name'] or 'one without a name'} for {c['domain']}, "+('until the browser closes' if c['expires']<0 else 'kept after the visit') for c in context.cookies()})
+    say('Cookies the server asked for',set_by)
+    say('Kept in the browser',stored)
+    say('Hosts called beside '+home,called-{home})
+    say('Hosts asked for that the policy of the page stopped',stopped)
     say('Scripts that are not in this folder',strange)
     say('Scripts of this folder that are not served as they are here',set(own)-found)
-    say('Other frames in the page',{f.url if f.url.startswith('http') else 'one the page did not let in' for f in others})
+    say('Style sheets that are not in this folder',sheets)
+    say('Other frames in the page',framed)
     same=[f for f in ['index.html','Xendaro_Open.html'] if mark((root/f).read_text(encoding='utf-8'))==mark(served)]
     lines.append('The page is '+(same[0]+' of this folder' if same else 'neither index.html nor Xendaro_Open.html of this folder'))
     if not same:problems.append(lines[-1])

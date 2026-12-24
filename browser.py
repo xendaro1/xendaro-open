@@ -1,5 +1,6 @@
 """Test the offline GitHub edition. Install Python Playwright and its Chromium first."""
 import os, re, sys
+sys.dont_write_bytecode=True
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Thread
@@ -460,25 +461,65 @@ with sync_playwright() as pw:
     print('Page policy, an older browser and a failed start checked')
     # The check of the hosted page is quiet about the page itself and names what a host adds, by name only.
     class Host(SimpleHTTPRequestHandler):
-        adds=False
+        adds=moves=False
+        extra='<script src="/build.py"></script>'
+        def do_POST(self):self.send_response(204);self.end_headers()
         def __init__(self,*a):super().__init__(*a,directory=str(root))
         def log_message(self,*a):pass
         def do_GET(self):
+            if self.path.startswith('/more.'):
+                body=Host.files[self.path.split('?')[0]].encode();self.send_response(200)
+                self.send_header('content-type','text/html' if 'html' in self.path else 'text/javascript');self.end_headers()
+                return self.wfile.write(body)
+            if self.path=='/style.css' and Host.adds:
+                self.send_response(200);self.send_header('content-type','text/css');self.end_headers();return self.wfile.write(b'body{}')
+            if Host.moves and self.path in ('/core.js','/app.js'):
+                self.send_response(302);self.send_header('location',self.path+'?moved');return self.end_headers()
             if self.path!='/':return super().do_GET()
             page=app.read_text(encoding='utf-8')
-            if Host.adds:page=page.replace('</body>','<script src="/build.py"></script></body>')
+            if Host.adds:page=page.replace('</body>',Host.extra+'</body>')
+            if Host.adds=='free':page=re.sub(r'<meta http-equiv="Content-Security-Policy"[^>]*>','',page)
             self.send_response(200);self.send_header('content-type','text/html; charset=utf-8')
-            if Host.adds:self.send_header('set-cookie','visitor=a1b2c3; Max-Age=86400; HttpOnly')
+            if Host.adds:
+                self.send_header('set-cookie','visitor=a1b2c3; Max-Age=86400; HttpOnly')
+                self.send_header('set-cookie','d4e5f6; Path=/')
             self.end_headers();self.wfile.write(page.encode())
     server=ThreadingHTTPServer(('127.0.0.1',0),Host);Thread(target=server.serve_forever,daemon=True).start()
     address=f'http://127.0.0.1:{server.server_port}/'
     lines,problems=look(address,b,300)
-    assert not problems and len(lines)==9,lines
+    assert not problems and len(lines)==11,lines
+    # Scripts that come by way of another address are still the ones in this folder.
+    Host.moves=True;lines,problems=look(address,b,300);Host.moves=False
+    assert not problems,problems
     Host.adds=True
     lines,problems=look(address,b,300)
     assert any('visitor for 127.0.0.1' in x for x in problems) and any(x.startswith('Scripts that are not') and 'build.py' in x for x in problems),problems
-    assert 'a1b2c3' not in str(lines)
-    server.shutdown()
+    if app.name=='index.html':assert any(x.startswith('Style sheets') and 'style.css' in x for x in problems),problems
+    # What the policy of the page stops is not called, and is said to be stopped.
+    other,third=[ThreadingHTTPServer(('127.0.0.1',0),Host) for _ in range(2)]
+    for s in (other,third):Thread(target=s.serve_forever,daemon=True).start()
+    there,socket=[f'127.0.0.1:{s.server_port}' for s in (other,third)]
+    line=lambda name:next(x for x in lines if x.startswith(name)).split(': ',1)[1]
+    Host.extra=f'<script src="http://{there}/more.js"></script>'
+    lines,problems=look(address,b,300)
+    assert line('Hosts called')=='none' and there in line('Hosts asked for'),lines
+    # Without that policy: a script that takes itself away, a worker, a frame that keeps something, one that goes
+    # again, one with no address, a socket and a message on leaving are all seen, and no value is shown.
+    Host.adds='free';Host.files={
+        '/more.js':"document.currentScript.remove();new Worker('/more.worker.js');"
+            "const f=document.createElement('iframe');f.src='/more.gone.html';f.onload=()=>f.remove();document.body.append(f);"
+            f"document.addEventListener('visibilitychange',()=>navigator.sendBeacon('http://localhost:{other.server_port}/','x'));",
+        '/more.worker.js':'0','/more.gone.html':'gone','/more.frame.html':"<script>localStorage.setItem('seen','a1b2c3')</script>"}
+    Host.extra=(f'<script src="/more.js?visitor=a1b2c3"></script><iframe src="http://{there}/more.frame.html?visitor=a1b2c3"></iframe>'
+        f'<iframe srcdoc="<script>1</script>"></iframe><script>new WebSocket("ws://{socket}/")</script>')
+    lines,problems=look(address,b,300)
+    assert '/more.js' in line('Scripts that are not') and '/more.worker.js' in line('Scripts that are not'),lines
+    assert line('Scripts that are not').count('written into the page')==3,lines
+    assert line('Hosts called').split(', ')==sorted([there,socket,f'localhost:{other.server_port}']),lines
+    assert line('Kept in')=='localStorage seen, in a frame from '+there,lines
+    assert '/more.gone.html' in line('Other frames') and '/more.frame.html' in line('Other frames') and 'opened no address' in line('Other frames'),lines
+    assert 'one without a name' in line('Cookies the server'),lines
+    assert not any(value in str(lines) for value in ['a1b2c3','d4e5f6']),lines
+    for s in (server,other,third):s.shutdown()
     print('The check of the hosted page checked')
     b.close()
-
