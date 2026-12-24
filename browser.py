@@ -506,6 +506,16 @@ with sync_playwright() as pw:
     Host.extra=f'<script src="http://{there}/more.js"></script>'
     lines,problems=look(address,b,300)
     assert line('Hosts called')=='none' and there in line('Hosts asked for'),lines
+    # So are a frame, a call, a message and a socket, which the browser stops before it makes a request of them. A script
+    # beside the page runs only where the policy names a place, as in index.html; the single file names each script.
+    own_policy=app.name=='index.html'
+    Host.files={'/more.js':f"fetch('http://{there}/?visitor=a1b2c3').catch(()=>0);navigator.sendBeacon('http://localhost:{other.server_port}/','x');"
+        f"try{{new WebSocket('ws://{socket}/')}}catch{{}}"}
+    Host.extra=f'<iframe src="http://localhost:{third.server_port}/?visitor=a1b2c3"></iframe><script src="/more.js"></script>'
+    lines,problems=look(address,b,300)
+    assert line('Hosts called')=='none' and 'a1b2c3' not in str(lines),lines
+    stopped=[f'localhost:{third.server_port}']+([there,socket,f'localhost:{other.server_port}'] if own_policy else [f'127.0.0.1:{server.server_port}'])
+    assert line('Hosts asked for').split(', ')==sorted(stopped),lines
     # Without that policy: a script that takes itself away, a worker, a frame that keeps something, one that goes
     # again, one with no address, a socket and a message on leaving are all seen, and no value is shown.
     Host.adds='free';Host.files={

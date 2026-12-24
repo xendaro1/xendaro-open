@@ -30,6 +30,8 @@ leave="""()=>{Object.defineProperty(document,'visibilityState',{value:'hidden',c
   Object.defineProperty(document,'hidden',{value:true,configurable:true});
   document.dispatchEvent(new Event('visibilitychange',{bubbles:true}));
   for(const name of ['beforeunload','pagehide','unload'])dispatchEvent(new Event(name))}"""
+# The browser stops most calls and frames before it makes a request of them, and tells only the document.
+refused="""addEventListener('securitypolicyviolation',e=>{if(e.disposition=='enforce')stoppedByPolicy(e.blockedURI)},true)"""
 def mark(text):return sha256(text.replace('\r\n','\n').strip().encode()).hexdigest()
 def host(address):return urlsplit(address).netloc
 def place(address):
@@ -55,6 +57,9 @@ def look(address,browser,wait=1500):
         p.on('frameattached',lambda f:others.append(f))
         p.on('framenavigated',lambda f:moved.add(place(f.url)) if f.parent_frame and f.url.startswith('http') else None)
     context.on('page',watch)
+    barred=[]
+    context.expose_binding('stoppedByPolicy',lambda source,address:barred.append(address))
+    context.add_init_script(refused)
     page=context.new_page()
     first=page.goto(address,wait_until='load')
     served=first.text()
@@ -107,13 +112,13 @@ def look(address,browser,wait=1500):
     for r in answers:
         try:set_by|={cookie(line)+' from '+host(r.url) for line in r.header_values('set-cookie')}
         except Error:set_by.add('not known for an answer from '+host(r.url)+' that went before it could be read')
-    stopped={host(r.url) for r in calls if r.failure=='csp'}
+    stopped={host(r.url) for r in calls if r.failure=='csp'}|{host(a) for a in barred if host(a)}
     called={host(r.url) for r in calls if r.failure!='csp'}|{host(s) for s in sockets}
     say('Cookies',{f"{c['name'] or 'one without a name'} for {c['domain']}, "+('until the browser closes' if c['expires']<0 else 'kept after the visit') for c in context.cookies()})
     say('Cookies the server asked for',set_by)
     say('Kept in the browser',stored)
     say('Hosts called beside '+home,called-{home})
-    say('Hosts asked for that the policy of the page stopped',stopped)
+    say('Hosts asked for that the policy of the page or of a frame stopped',stopped)
     say('Scripts that are not in this folder',strange)
     say('Scripts of this folder that are not served as they are here',set(own)-found)
     say('Style sheets that are not in this folder',sheets)
