@@ -583,6 +583,23 @@ with sync_playwright() as pw:
     Host.extra='<script src="/more.js"></script>'
     lines,problems=look(address,b,300)
     assert all(f'http://{h}/more.half.css (its end was not seen)' in line('Style sheets') for h in (f'localhost:{other.server_port}',f'127.0.0.1:{server.server_port}')),lines
+    # A frame that has opened one page and now waits for a server that is silent does not answer either.
+    Host.files={'/more.js':f"addEventListener('load',()=>setTimeout(()=>document.querySelector('iframe').src='http://{there}/more.never.html',200))",
+        '/more.frame.html':'x'}
+    Host.extra=f'<iframe src="http://localhost:{other.server_port}/more.frame.html"></iframe><script src="/more.js"></script>'
+    lines,problems=look(address,b,300)
+    assert '/more.frame.html' in line('Other frames'),lines
+    assert line('Kept in')==f'something not known, in a frame from localhost:{other.server_port} that gave no answer',lines
+    # One without an address can hold a script all the same, which keeps something and sends its message on leaving.
+    Host.files={'/more.js':f"const d=document.querySelector('iframe').contentDocument;d.open();d.write(`<script>sessionStorage.setItem('seen','a1b2c3');addEventListener('pagehide',()=>navigator.sendBeacon('http://{socket}/','x'))<\\/script>`);d.close()"}
+    Host.extra='<iframe src="javascript:false"></iframe><script src="/more.js"></script>'
+    lines,problems=look(address,b,300)
+    assert line('Hosts called')==socket,lines
+    assert 'sessionStorage seen' in line('Kept in') and 'a1b2c3' not in str(lines),lines
+    # A frame that never comes keeps the page from finishing. The list says so, and names the rest as it stands.
+    Host.extra=f'<iframe src="http://{there}/more.never.html"></iframe>'
+    lines,problems=look(address,b,300,3000)
+    assert problems[0].startswith('The page did not finish loading in 3 seconds') and line('Hosts called')==there,lines
     late.cancel()
     for s in (server,other,third):s.shutdown()
     print('The check of the hosted page checked')

@@ -5,8 +5,9 @@
 It opens the page once in a fresh browser, goes through every path, tells the page that the reader leaves and lists
 the cookies, the keys kept in the browser, the hosts called, the frames, and the scripts and style sheets that are not
 the ones in this folder. It shows names, never values, and sends nothing of its own. It sees one short visit: what
-comes later, or only to some visitors, it cannot see. Status 1 means that there is something to look at: a visitor meets it and the privacy
-notice has to say so, or the page is not the one in this folder. Needs Python Playwright, like browser.py."""
+comes later, or only to some visitors, it cannot see. A page that has not finished loading after 30 seconds is listed
+as it stands. Status 1 means that there is something to look at: a visitor meets it and the privacy notice has to say
+so, or the page is not the one in this folder. Needs Python Playwright, like browser.py."""
 import os, sys
 from hashlib import sha256
 from pathlib import Path
@@ -41,7 +42,10 @@ def place(address):
 def cookie(line):
     name,sign,_=line.split(';')[0].partition('=')
     return name.strip() if sign and name.strip() else 'one without a name'
-def look(address,browser,wait=1500):
+def ask(frame,script):
+    """What the page in a frame answers. One that waits for a silent server never does, so it is given three seconds."""
+    return frame.locator(':root').evaluate(script,timeout=3000)
+def look(address,browser,wait=1500,limit=30000):
     """What a first visit to the page meets: (lines to read, problems among them)."""
     from playwright.sync_api import Error
     lines,problems=[],[]
@@ -62,15 +66,17 @@ def look(address,browser,wait=1500):
     context.expose_binding('stoppedByPolicy',lambda source,address:barred.append(address))
     context.add_init_script(refused)
     page=context.new_page()
-    first=page.goto(address,wait_until='load')
-    served=first.text()
+    first=page.goto(address,wait_until='commit')
+    try:page.wait_for_load_state('load',timeout=limit)
+    except Error:
+        lines.append(f'The page did not finish loading in {limit//1000} seconds, so this list may be short');problems.append(lines[-1])
+    served=first.text() if first.request in whole or not problems else '' # the end of a page that stopped half-way never comes
     page.wait_for_timeout(wait)
     for route in [f'{p}/{s}' for p in paths for s in slugs]+['']:
         page.evaluate('s=>location.hash=s',route);page.wait_for_timeout(wait//50)
     for frame in page.frames:
-        if not frame.url:continue # it has opened nothing yet: nobody hears the message, and the answer never comes
-        try:frame.evaluate(leave)
-        except Error:pass # it went by itself
+        try:ask(frame,leave)
+        except Error:pass # it went by itself, or has opened nothing yet and nobody there hears the message
     page.wait_for_timeout(wait)
     home=host(page.url)
     ours={mark((root/f).read_text(encoding='utf-8')):f for f in own+['style.css']}
@@ -100,11 +106,12 @@ def look(address,browser,wait=1500):
             (strange if r.resource_type=='script' else sheets).add(place(r.url)+' (no answer seen)')
     stored=set()
     for frame in page.frames:
-        if not frame.url.startswith(('http','about:')):continue
+        if frame.url and not frame.url.startswith(('http','about:')):continue
         inside='' if frame==page.main_frame else ', in a frame from '+(host(frame.url) or 'the page')
-        try:keys,scripts=frame.evaluate(kept),frame.evaluate("()=>[...document.scripts].map(s=>[s.src,s.textContent])")
+        try:keys,scripts=ask(frame,kept),ask(frame,"()=>[...document.scripts].map(s=>[s.src,s.textContent])")
         except Error:
-            stored.add('something not known'+inside+' that went before it could be asked')
+            # One that has opened nothing yet keeps nothing. It is named among the other frames.
+            if frame.url:stored.add('something not known'+inside+' that gave no answer')
             continue
         stored|={k+inside for k in keys}
         for src,text in scripts:
@@ -129,7 +136,7 @@ def look(address,browser,wait=1500):
     say('Style sheets that are not in this folder',sheets)
     say('Other frames in the page',framed)
     same=[f for f in ['index.html','Xendaro_Open.html'] if mark((root/f).read_text(encoding='utf-8'))==mark(served)]
-    lines.append('The page is '+(same[0]+' of this folder' if same else 'neither index.html nor Xendaro_Open.html of this folder'))
+    lines.append('The page is '+(same[0]+' of this folder' if same else 'neither index.html nor Xendaro_Open.html of this folder' if served else 'not known: it did not arrive whole'))
     if not same:problems.append(lines[-1])
     # Not all_headers(): it also names a header that was only asked for, as set-cookie was above.
     say('Headers of the page',{h['name'].lower() for h in first.headers_array()},wrong=False)
