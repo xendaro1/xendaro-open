@@ -544,8 +544,10 @@ with sync_playwright() as pw:
         '/more.short.html':'<script async src="/more.slow.js"></script><script>setTimeout(()=>parent.postMessage(1,"*"),200)</script>',
         '/more.first.html':'first','/more.second.html':'second','/more.worker.js':'postMessage(1)','/more.in.js':'1','/more.in.css':'p{}',
         '/more.gone.html':'<link rel="stylesheet" href="/more.in.css"><script src="/more.in.js"></script>'}
-    Host.extra='<script src="/more.js"></script>'
+    # A name and password written into an address are values and stay out of the list.
+    Host.extra=f'<script src="/more.js"></script><script src="http://visitor:a1b2c3@{there}/more.in.js"></script>'
     lines,problems=look(address,b,300)
+    assert f'http://{there}/more.in.js' in line('Scripts that are not') and 'a1b2c3' not in str(lines),lines
     gone=f'http://localhost:{other.server_port}/more.'
     assert gone+'in.js' in line('Scripts that are not') and '/more.worker.js' in line('Scripts that are not'),lines
     assert gone+'slow.js' in line('Scripts that are not') and gone+'in.css' in line('Style sheets'),lines

@@ -33,11 +33,11 @@ leave="""()=>{Object.defineProperty(document,'visibilityState',{value:'hidden',c
 # The browser stops most calls and frames before it makes a request of them, and tells only the document.
 refused="""addEventListener('securitypolicyviolation',e=>{if(e.disposition=='enforce')stoppedByPolicy(e.blockedURI)},true)"""
 def mark(text):return sha256(text.replace('\r\n','\n').strip().encode()).hexdigest()
-def host(address):return urlsplit(address).netloc
+def host(address):return urlsplit(address).netloc.rpartition('@')[2] # without a name and password written before it
 def place(address):
-    """The address without what follows its path, which can hold a value about the visitor."""
+    """The address without what can hold a value about the visitor: what follows its path, a name and a password."""
     u=urlsplit(address)
-    return f'{u.scheme}://{u.netloc}{u.path}' if u.scheme in ('http','https') else f'one that opened no address ({u.scheme or "empty"})'
+    return f'{u.scheme}://{host(address)}{u.path}' if u.scheme in ('http','https') else f'one that opened no address ({u.scheme or "empty"})'
 def cookie(line):
     name,sign,_=line.split(';')[0].partition('=')
     return name.strip() if sign and name.strip() else 'one without a name'
