@@ -165,6 +165,22 @@ test('answered choices stay focusable and ignore further presses',()=>{
   assert.equal(presses,1);
   for(const f of ['style.css','Xendaro_Open.html'])assert.match(source(f),/button:disabled,button\[aria-disabled=true\]\{/,f);
 });
+test('the wrong break-even answer is the count its own slip leads to',()=>{
+  // It says "I used the full selling price". Dividing the fee by that price has to give the number it names.
+  const ctx=sandbox('teens');let labels,answer;
+  Object.assign(ctx,{put:(id,text)=>{ctx.$(id).textContent=text;},show:()=>{},reveal:()=>{},choices:(node,given,done)=>{labels=given;answer=done;}});
+  vm.runInContext(slice(source('coaching.js'),'function startPitch(','function schoolLab('),ctx);
+  ctx.startPitch();
+  assert.equal(ctx.$('ventures').children.length,3);
+  for(const business of ctx.$('ventures').children){
+    business.onclick();answer(1);ctx.$('nextQ').onclick();
+    const [price,cost,fee]=ctx.$('given').textContent.match(/\d+/g).map(Number);
+    const right=fee/(price-cost),slip=Math.ceil(fee/price);
+    assert.ok(Number.isInteger(right)&&slip!==right,business.textContent);
+    assert.match(labels[0],new RegExp(`\\b${right} sales cover`),business.textContent);
+    assert.equal(labels[1],`After ${slip} sales. I used the full selling price.`,business.textContent);
+  }
+});
 test('every dialog is labelled by its own heading',()=>{
   for(const f of ['index.html','Xendaro_Open.html']){
     const dialogs=[...source(f).matchAll(/<dialog\b([^>]*)>([\s\S]*?)<\/dialog>/g)];

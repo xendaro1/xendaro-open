@@ -338,7 +338,7 @@ with sync_playwright() as pw:
         else:
             p.click('#how');p.wait_for_selector('#schoolInfo');p.click('#schoolInfo .close')
             shot('student-start.png')
-            for j,fee in enumerate([12,18,20]):
+            for j,fee in enumerate([12,24,20]):
                 p.locator('#ventures button').nth(j).click()
                 for i in [1,0,2]:
                     p.locator('#responses button').nth(i if j!=1 else 1).click()
