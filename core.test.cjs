@@ -251,16 +251,25 @@ test('page, styles and portable build load nothing remote',()=>{
     assert.doesNotMatch(text,/<(?:iframe|form|embed|object|base)\b/i,f);
   }
 });
-test('the content security policy allows no outbound connections',()=>{
+test('the content security policy allows no outbound connections and only the page\'s own scripts',()=>{
+  const {createHash}=require('node:crypto');
   for(const f of ['index.html','Xendaro_Open.html']){
-    const metas=[...source(f).matchAll(/<meta http-equiv="Content-Security-Policy" content="([^"]*)">/g)];
+    const text=source(f);
+    const metas=[...text.matchAll(/<meta http-equiv="Content-Security-Policy" content="([^"]*)">/g)];
     assert.equal(metas.length,1,f);
     const csp=metas[0][1];
     assert.match(csp,/^default-src 'none';/);
     assert.doesNotMatch(csp,/connect-src|frame-src|worker-src|https?:|\/\/|\*/);
-    for(const part of csp.split(';').map(s=>s.trim()).filter(Boolean)){
-      const [name,...values]=part.split(/\s+/);
+    const rules=new Map(csp.split(';').map(part=>part.trim().split(/\s+/)).filter(([name])=>name).map(([name,...values])=>[name,values]));
+    // The page loads its scripts as files. The single file carries them, and each is allowed by its hash alone.
+    const inline=[...text.matchAll(/<script>([^]*?)<\/script>/g)].map(m=>"'sha256-"+createHash('sha256').update(m[1]).digest('base64')+"'");
+    assert.equal(inline.length,f==='index.html'?0:4,f);
+    assert.deepEqual(rules.get('script-src'),f==='index.html'?["'self'"]:inline,f);
+    assert.doesNotMatch(text,/<[^>]+\son[a-z]+\s*=/i,f+' has an inline handler, which the policy would block');
+    rules.delete('script-src');
+    for(const [name,values] of rules){
       for(const v of values)assert.ok(["'none'","'self'","'unsafe-inline'",'data:'].includes(v),f+' '+name+' '+v);
+      if(values.includes("'unsafe-inline'"))assert.equal(name,'style-src');
       if(values.includes('data:'))assert.equal(name,'img-src');
     }
   }

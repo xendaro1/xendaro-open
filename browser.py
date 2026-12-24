@@ -5,6 +5,8 @@ from playwright.sync_api import sync_playwright
 root=Path(__file__).resolve().parent
 app=Path(sys.argv[1]).resolve() if len(sys.argv)>1 else root/'index.html'
 slugs=['borrow-my-method','before-you-paste','show-me-where','pick-up-here','keep-the-edit','rehearsal-mode','one-change']
+start="""Object.defineProperty(navigator,'clipboard',{value:{writeText:async s=>{window.copied=s}}});
+document.addEventListener('securitypolicyviolation',e=>setTimeout(()=>{throw Error('blocked by the policy of the page: '+e.violatedDirective+' '+e.blockedURI)}))"""
 with sync_playwright() as pw:
     b=pw.chromium.launch(executable_path=os.getenv('CHROMIUM') or None,args=['--disable-gpu'])
     p=b.new_page()
@@ -12,7 +14,7 @@ with sync_playwright() as pw:
     issues=[]
     p.on('pageerror',lambda e:issues.append(str(e)))
     p.on('request',lambda r:issues.append(r.url) if r.url.startswith('http') else None)
-    p.add_init_script("""Object.defineProperty(navigator,'clipboard',{value:{writeText:async s=>{window.copied=s}}})""")
+    p.add_init_script(start)
     p.goto(app.as_uri())
     assert not issues,issues
     def route(key):
@@ -298,7 +300,7 @@ with sync_playwright() as pw:
         p.set_default_timeout(5000)
         p.on('pageerror',lambda e:issues.append(str(e)))
         p.on('request',lambda r:issues.append(r.url) if r.url.startswith('http') else None)
-        p.add_init_script("""Object.defineProperty(navigator,'clipboard',{value:{writeText:async s=>{window.copied=s}}})""")
+        p.add_init_script(start)
         p.goto(app.as_uri()+'#'+persona)
         assert not issues,issues
         p.locator('.privacyOpen:visible').first.click();p.wait_for_selector('#privacy')
@@ -353,5 +355,11 @@ with sync_playwright() as pw:
         assert not issues,issues
         print('Fresh visitor flow passed',persona)
         p.close()
+    # The page's policy is in force: a script nobody put in the page does not run.
+    p=b.new_page();p.goto(app.as_uri())
+    p.evaluate("()=>{const e=document.createElement('script');e.textContent='window.injected=1';document.body.append(e)}")
+    assert p.evaluate('window.injected')is None
+    p.close()
+    print('Page policy checked')
     b.close()
 
