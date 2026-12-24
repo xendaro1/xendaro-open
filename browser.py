@@ -266,6 +266,23 @@ with sync_playwright() as pw:
         for _ in range(p.locator(box+' .choice').count()):p.keyboard.press('Tab')
         assert p.evaluate('document.activeElement.textContent')==step,(key,p.evaluate('document.activeElement.textContent'))
     p.click('#wipe');p.click('#confirm')
+    # Screen readers: the totals table is not a live region. One short status line follows a pause in typing.
+    visit('borrow-my-method')
+    assert p.get_attribute('#totals','aria-live') is None and p.get_attribute('#totals','role') is None
+    assert not p.locator('[aria-live] table, [role=status] table').count()
+    assert p.text_content('#totalsSaid')=='Year one · A by $1,160. Year two · B by $1,840.'
+    p.evaluate("""()=>{window.said=[];const e=document.getElementById('totalsSaid');
+      new MutationObserver(()=>window.said.push(e.textContent)).observe(e,{childList:true,characterData:true,subtree:true})}""")
+    p.locator('#p00').press('Control+a');p.locator('#p00').press_sequentially('70000')
+    assert 'A by $10,160' in p.inner_text('#totals')
+    p.wait_for_function('()=>window.said.length>0');p.wait_for_timeout(900)
+    assert p.evaluate('window.said')==['Year one · A by $10,160. Year two · A by $7,160.'],p.evaluate('window.said')
+    p.uncheck('#include')
+    assert p.evaluate('window.said')[1:]==['Year one · A by $7,160. Year two · A by $7,160.'],p.evaluate('window.said')
+    p.fill('#p00','');p.wait_for_function('()=>window.said.length>2')
+    assert p.evaluate('window.said[2]').startswith('Enter a positive annual base')
+    p.click('#wipe');p.click('#confirm');p.wait_for_timeout(900)
+    assert p.text_content('#totalsSaid')=='Year one · A by $1,160. Year two · B by $1,840.'
     # Real entry links with independent tabs for three fresh visitors.
     for persona in ['retirement/keep-the-edit','borrow-my-method','teens/rehearsal-mode']:
         p=b.new_page(viewport={'width':390,'height':844})

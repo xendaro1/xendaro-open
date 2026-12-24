@@ -89,22 +89,32 @@ function startOffers(){
   <div class="sheet"><div class="row between"><h3 id="offerLabel">Fictional offers</h3><button class="link" id="ownOffers">Use my numbers</button></div>
   <div class="columns">${['A','B'].map((v,i)=>`<div class="card ${i?'alt':''}"><h3 id="city${i}"></h3>${['Annual base','One-time bonus','Monthly commute'].map((l,j)=>`<label>${l} ($)<input aria-label="Offer ${v} ${l}" id="p${i}${j}" inputmode="numeric" autocomplete="off"></label>`).join('')}</div>`).join('')}</div>
   <label class="tick"><input type="checkbox" id="include">Count the full bonus in year one</label>
-  <div class="output math" aria-live="polite" id="totals"></div>
+  <div class="output math" id="totals"></div><div class="sr" role="status" id="totalsSaid"></div>
   <p class="small">Annual base plus any included bonus, less 12 months of commuting. Year two assumes the same base and commute, with no second bonus. Taxes, benefits, housing and other costs are outside this comparison.</p>
   <details><summary>Pass on the method without my numbers</summary><p id="method">Compare annual base pay after commuting costs. Count a one-time bonus only in the year it is paid. Run it again without the bonus. Confirm timing and repayment conditions before relying on it. Check benefits, rent and fit separately.</p><button id="copyMethod" class="btn ghost">Copy blank method</button></details></div>`);
-  let own=false;
-  function calculate(){
+  let own=false,pause;
+  // The table is redrawn on every key, so it is not a live region. A screen reader hears one short
+  // line here: at once after a button or tick, and after a pause in typing.
+  const said=$('totalsSaid');
+  function say(text,typed){
+    clearTimeout(pause);
+    const tell=()=>{if(said.textContent!==text)said.textContent=text;};
+    if(typed)pause=setTimeout(tell,700);else tell();
+  }
+  function calculate(typed){
     const bonus=$('include').checked;
     const q=XO.compare(data.map((row,i)=>row.map((_,j)=>val('p'+i+j))),bonus);
     updateGrad(q,bonus,own||$('offerLabel').textContent==='Edited amounts');
     $('totals').replaceChildren();
     if(!q){
       put('totals','Enter a positive annual base for each offer. Use zero for no bonus or commute. Enter whole dollars, up to seven digits.');
+      say($('totals').textContent,typed===true);
       return chat(0,'','','','Fill in the six amounts to create your comparison.');
     }
     const {data:amounts,totals,leads}=q;
     const amount=n=>n<0?'−'+XO.money(-n):XO.money(n);
     const lead=leads.map(t=>t==='Even'?'It’s a tie':t);
+    say(`Year one · ${lead[0]}. Year two · ${lead[1]}.`,typed===true);
     $('totals').innerHTML=`<p class="caption">After commute costs</p><table><thead><tr><th>Offer</th><th>Year one</th><th>Year two</th></tr></thead><tbody>${totals.map((r,i)=>`<tr><th>${i?'B':'A'}</th><td>${amount(r[0])}</td><td>${amount(r[1])}</td></tr>`).join('')}</tbody></table><p><strong>Year one</strong> · ${lead[0]}<br><strong>Year two</strong> · ${lead[1]}</p><p>${bonus&&amounts.some(r=>r[1])?'Try turning the bonus off. Would you still make the same choice?':'Ask which costs and benefits will repeat each year.'}</p>`;
     const facts=amounts.map(([a,b,c],i)=>`Offer ${i?'B':'A'} pays ${XO.money(a)} a year${bonus?(b?' with a one-time '+XO.money(b)+' bonus':' with no signing bonus'):''}. My commute would cost ${XO.money(c)} a month.`).join('\n');
     chat(0,`I’m comparing two jobs.\n${facts}\nCompare two full years separately. Count ${bonus?'each bonus once in year one':'no bonus in either year'} and subtract 12 months of commuting per year. Assume no raise. Show the arithmetic. What would you ask each recruiter before deciding? Don’t guess my taxes, benefits or rent. Draft only.`,
@@ -116,7 +126,7 @@ function startOffers(){
     put('ownOffers',own?'Restore example':'Use my numbers');put('offerLabel',own?'Your offers':'Fictional offers');
     data.forEach((r,i)=>{
       put('city'+i,(i?'B':'A')+(own?'':i?' · Orlando':' · Gainesville'));
-      r.forEach((v,j)=>{let id='p'+i+j;set(id,own?'':v);$(id).oninput=()=>{put('offerLabel','Edited amounts');calculate();};});
+      r.forEach((v,j)=>{let id='p'+i+j;set(id,own?'':v);$(id).oninput=()=>{put('offerLabel','Edited amounts');calculate(true);};});
     });
     $('include').checked=true;calculate();
   }
